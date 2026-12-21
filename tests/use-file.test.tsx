@@ -29,6 +29,26 @@ describe("useFile", () => {
     expect(result.matches([UseFileState.error])).toEqual(false);
   });
 
+  test("idle - accept - many mime types", () => {
+    const { result } = renderHook(() => useFile("file", { mimeTypes: ["image/png", "image/jpeg"] }));
+
+    expect(result.current.input.props.accept).toEqual("image/png,image/jpeg");
+  });
+
+  test("selectFile - returns the file", () => {
+    using spies = new DisposableStack();
+    spies.use(spyOn(URL, "createObjectURL").mockReturnValue("blob:preview"));
+    spies.use(spyOn(URL, "revokeObjectURL"));
+    const { result } = renderHook(() => useFile("file", { mimeTypes }));
+    let selected: File | undefined;
+
+    act(() => {
+      selected = result.current.actions.selectFile(mocks.fileChangeEvent([png]));
+    });
+
+    expect(selected).toBe(png);
+  });
+
   test("idle - no file in the list", () => {
     const { result } = renderHook(() => useFile("file", { mimeTypes }));
 

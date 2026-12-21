@@ -104,6 +104,17 @@ describe("usePullToRefresh", () => {
     expect(feed.dataset.distance).toEqual("0");
   });
 
+  test("dead zone - inside", () => {
+    render(<Feed onRefresh={jest.fn()} />);
+    const feed = screen.getByTestId("feed");
+
+    fireEvent.touchStart(feed, { touches: [{ clientX: 100, clientY: 100 }] });
+    fireEvent.touchMove(feed, { touches: [{ clientX: 102, clientY: 104 }] });
+
+    expect(feed.dataset.kind).toEqual("pulling");
+    expect(feed.dataset.distance).toEqual("0");
+  });
+
   test("ignores a horizontal swipe", () => {
     render(<Feed onRefresh={jest.fn()} />);
     const feed = screen.getByTestId("feed");

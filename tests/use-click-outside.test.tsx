@@ -119,6 +119,84 @@ describe("useClickOutside", () => {
     expect(clickHandlerSpy).not.toHaveBeenCalled();
   });
 
+  test("click inside - dialog - content box", () => {
+    const clickHandlerSpy = jest.fn();
+    render(<Dialog onOutside={clickHandlerSpy} />);
+    Object.defineProperty(screen.getByTestId("dialog"), "getBoundingClientRect", {
+      value: () => ({
+        left: 100,
+        top: 100,
+        right: 300,
+        bottom: 300,
+        width: 200,
+        height: 200,
+        x: 100,
+        y: 100,
+        toJSON: () => {},
+      }),
+    });
+
+    fireEvent.mouseDown(screen.getByTestId("dialog"), { clientX: 200, clientY: 200, bubbles: true });
+
+    expect(clickHandlerSpy).not.toHaveBeenCalled();
+  });
+
+  test("touch outside - div", () => {
+    const clickHandlerSpy = jest.fn();
+    render(<Box onOutside={clickHandlerSpy} />);
+
+    fireEvent.touchStart(document.body);
+
+    expect(clickHandlerSpy).toHaveBeenCalledTimes(1);
+  });
+
+  test("touch inside - dialog - content box", () => {
+    const clickHandlerSpy = jest.fn();
+    render(<Dialog onOutside={clickHandlerSpy} />);
+    Object.defineProperty(screen.getByTestId("dialog"), "getBoundingClientRect", {
+      value: () => ({
+        left: 100,
+        top: 100,
+        right: 300,
+        bottom: 300,
+        width: 200,
+        height: 200,
+        x: 100,
+        y: 100,
+        toJSON: () => {},
+      }),
+    });
+
+    fireEvent.touchStart(screen.getByTestId("dialog"), {
+      touches: [{ clientX: 200, clientY: 200 }],
+      bubbles: true,
+    });
+
+    expect(clickHandlerSpy).not.toHaveBeenCalled();
+  });
+
+  test("touch outside - backdrop - no touches", () => {
+    const clickHandlerSpy = jest.fn();
+    render(<Dialog onOutside={clickHandlerSpy} />);
+    Object.defineProperty(screen.getByTestId("dialog"), "getBoundingClientRect", {
+      value: () => ({
+        left: 100,
+        top: 100,
+        right: 300,
+        bottom: 300,
+        width: 200,
+        height: 200,
+        x: 100,
+        y: 100,
+        toJSON: () => {},
+      }),
+    });
+
+    fireEvent.touchStart(screen.getByTestId("dialog"), { touches: [], bubbles: true });
+
+    expect(clickHandlerSpy).toHaveBeenCalledTimes(1);
+  });
+
   test("handler change", () => {
     const first = jest.fn();
     const second = jest.fn();

@@ -30,6 +30,20 @@ describe("useSwipeDismiss", () => {
     expect(sheet.style.transition).toEqual("none");
   });
 
+  test("captures the pointer", () => {
+    using spies = new DisposableStack();
+    spies.use(spyOn(window, "matchMedia").mockReturnValue({ matches: true } as MediaQueryList));
+    spies.use(spyOn(performance, "now").mockReturnValue(0));
+    render(<Sheet onDismiss={jest.fn()} />);
+    const handle = screen.getByTestId("handle");
+    const setPointerCapture = jest.fn();
+    Object.defineProperty(handle, "setPointerCapture", { value: setPointerCapture });
+
+    fireEvent.pointerDown(handle, { clientY: 100, isPrimary: true, pointerId: 7 });
+
+    expect(setPointerCapture).toHaveBeenCalledWith(7);
+  });
+
   test("ignores dragging up", () => {
     using spies = new DisposableStack();
     spies.use(spyOn(window, "matchMedia").mockReturnValue({ matches: true } as MediaQueryList));

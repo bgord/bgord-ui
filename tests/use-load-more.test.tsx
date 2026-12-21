@@ -184,6 +184,19 @@ describe("useLoadMore", () => {
     expect(result.current.next).toEqual(3);
   });
 
+  test("refresh - without first", async () => {
+    const load = jest.fn();
+    const { result, rerender } = renderHook((props: Props) => useLoadMore({ ...props, load }), {
+      initialProps: { key: null },
+    });
+
+    await act(async () => rerender({ key: null, first }));
+
+    expect(load).not.toHaveBeenCalled();
+    expect(result.current.entries).toEqual(["a", "b"]);
+    expect(result.current.next).toEqual(2);
+  });
+
   test("refresh - exhausted early", async () => {
     const load = jest.fn().mockResolvedValueOnce(second).mockResolvedValueOnce(last);
     const { result, rerender } = renderHook((props: Props) => useLoadMore({ ...props, load }), {

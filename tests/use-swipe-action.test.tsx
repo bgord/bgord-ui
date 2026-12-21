@@ -40,6 +40,18 @@ describe("useSwipeAction", () => {
     expect(row.style.translate).toEqual("0px");
   });
 
+  test("dead zone - inside", () => {
+    render(<Row onSwipe={jest.fn()} />);
+    const row = screen.getByTestId("row");
+
+    fireEvent.pointerDown(row, { ...touch, clientX: 100 });
+    fireEvent.pointerMove(row, { ...touch, clientX: 104 });
+
+    expect(row.dataset.kind).toEqual("pulling");
+    expect(row.dataset.direction).toEqual("none");
+    expect(row.style.translate).toEqual("0px");
+  });
+
   test("follows the touch - right", () => {
     render(<Row onSwipe={jest.fn()} />);
     const row = screen.getByTestId("row");

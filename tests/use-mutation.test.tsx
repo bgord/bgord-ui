@@ -31,6 +31,16 @@ describe("useMutation", () => {
     expect(result.current.isDone).toEqual(true);
   });
 
+  test("mutate - success - response", async () => {
+    const response = Response.json({});
+    using _ = spyOn(global, "fetch").mockResolvedValue(response);
+    const { result } = renderHook(() => useMutation({ perform: () => fetch(url) }));
+
+    const returned = await act(() => result.current.mutate());
+
+    expect(returned).toBe(response);
+  });
+
   test("mutate - error - response.ok", async () => {
     using fetchSpy = spyOn(global, "fetch").mockResolvedValue(new Response(null, { status: 500 }));
     const onError = jest.fn();
