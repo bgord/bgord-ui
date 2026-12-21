@@ -1,0 +1,100 @@
+{
+  "schema_version": "1",
+  "verdicts": [
+    {
+      "review_key": "505b48edde30c6f1",
+      "verdict": "equivalent",
+      "note": "src/hooks/use-date-field.ts - initial DOM value is overwritten by the mount effect"
+    },
+    {
+      "review_key": "d4280fed6c119d0e",
+      "verdict": "equivalent",
+      "note": "src/hooks/use-date-field.ts - initial DOM value is overwritten by the mount effect"
+    },
+    {
+      "review_key": "dd81866c909e39c7",
+      "verdict": "equivalent",
+      "note": "src/hooks/use-date-field.ts - initial DOM value is overwritten by the mount effect"
+    },
+    {
+      "review_key": "83b86147dd021614",
+      "verdict": "equivalent",
+      "note": "src/hooks/use-hover.ts - the toggle name only feeds aria attributes that are not used here"
+    },
+    {
+      "review_key": "b9f2a2edc4e63874",
+      "verdict": "equivalent",
+      "note": "src/hooks/use-hover.ts - window is always defined in the browser, the guard only matters outside it"
+    },
+    {
+      "review_key": "1d57b38623c8fd06",
+      "verdict": "equivalent",
+      "note": "src/hooks/use-hover.ts - window is always defined in the browser, the guard only matters outside it"
+    },
+    {
+      "review_key": "a79716ba7a2b61f3",
+      "verdict": "equivalent",
+      "note": "src/hooks/use-load-more.ts - token only needs to be unique, direction is irrelevant"
+    },
+    {
+      "review_key": "0e9d6f3b727d4cfb",
+      "verdict": "equivalent",
+      "note": "src/hooks/use-load-more.ts - list is reset during render on key change, so the guards overlap"
+    },
+    {
+      "review_key": "9542e44cb050f5de",
+      "verdict": "equivalent",
+      "note": "src/hooks/use-load-more.ts - list is reset during render on key change, so the guards overlap"
+    },
+    {
+      "review_key": "8cd9d4222d05f002",
+      "verdict": "equivalent",
+      "note": "src/hooks/use-load-more.ts - list is reset during render on key change, so the guards overlap"
+    },
+    {
+      "review_key": "7097cbcee44e2386",
+      "verdict": "equivalent",
+      "note": "src/hooks/use-load-more.ts - error message is swallowed by catch"
+    },
+    {
+      "review_key": "e92567b4a1c748d0",
+      "verdict": "equivalent",
+      "note": "src/hooks/use-load-more.ts - error message is swallowed by catch"
+    },
+    {
+      "review_key": "d2f95c182781ae78",
+      "verdict": "equivalent",
+      "note": "src/hooks/use-number-field.ts - initial DOM value is overwritten by the mount effect"
+    },
+    {
+      "review_key": "fd24719babff2615",
+      "verdict": "equivalent",
+      "note": "src/hooks/use-number-field.ts - initial DOM value is overwritten by the mount effect"
+    },
+    {
+      "review_key": "6e806ae927c2bc48",
+      "verdict": "equivalent",
+      "note": "src/hooks/use-number-field.ts - initial DOM value is overwritten by the mount effect"
+    },
+    {
+      "review_key": "e9221960b4322a1a",
+      "verdict": "equivalent",
+      "note": "src/hooks/use-persisted-toggle.ts - null and undefined both skip the stored value"
+    },
+    {
+      "review_key": "b77168833647f38e",
+      "verdict": "equivalent",
+      "note": "src/hooks/use-scroll-lock.ts - overwritten by acquire before any read"
+    },
+    {
+      "review_key": "a07ed38a2bbaca05",
+      "verdict": "equivalent",
+      "note": "src/hooks/use-swipe-action.ts - zero offset is handled before, so > and >= agree"
+    },
+    {
+      "review_key": "cf2fe574ec10dc2a",
+      "verdict": "equivalent",
+      "note": "src/services/api-client.ts - Request drops the forbidden cookie header in tests"
+    }
+  ]
+}
