@@ -23,7 +23,7 @@ export class Form {
 
     if (config.min && !config.max) return { pattern: `.{${config.min},}`, required };
     if (config.min && config.max) return { pattern: `.{${config.min},${config.max}}`, required };
-    if (!config.min && config.max) return { pattern: `.{0,${config.max}}`, required };
+    if (config.max) return { pattern: `.{0,${config.max}}`, required };
     return { pattern: undefined, required };
   }
 
@@ -32,7 +32,7 @@ export class Form {
 
     if (config.min && !config.max) return { minLength: config.min, required };
     if (config.min && config.max) return { minLength: config.min, maxLength: config.max, required };
-    if (!config.min && config.max) return { maxLength: config.max, required };
+    if (config.max) return { maxLength: config.max, required };
     return { required };
   }
 

@@ -60,7 +60,7 @@ function transition(state: PullToRefreshState, event: PullToRefreshEvent): PullT
 
         const distance = Math.min(event.threshold, Math.max(0, pull / 2));
         const kind =
-          distance >= event.threshold ? PullToRefreshStateKind.armed : PullToRefreshStateKind.pulling;
+          distance === event.threshold ? PullToRefreshStateKind.armed : PullToRefreshStateKind.pulling;
 
         return { kind, start: state.start, distance };
       }
