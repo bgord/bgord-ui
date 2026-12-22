@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from "bun:test";
+import { beforeEach, describe, expect, spyOn, test } from "bun:test";
 import { act, renderHook } from "@testing-library/react";
 import { usePersistedToggle } from "../src/hooks/use-persisted-toggle";
 
@@ -45,6 +45,29 @@ describe("usePersistedToggle", () => {
     const hook = renderHook(() => usePersistedToggle({ name: "test", defaultValue: true }));
 
     expect(hook.result.current.on).toEqual(false);
+  });
+
+  test("default value - storage unavailable", () => {
+    using storage = spyOn(globalThis, "localStorage", "get").mockImplementation(() => {
+      throw new Error("storage.unavailable");
+    });
+
+    const hook = renderHook(() => usePersistedToggle({ name: "test", defaultValue: true }));
+
+    expect(storage).toHaveBeenCalledTimes(1);
+    expect(hook.result.current.on).toEqual(true);
+  });
+
+  test("enable - storage unavailable", () => {
+    using storage = spyOn(globalThis, "localStorage", "get").mockImplementation(() => {
+      throw new Error("storage.unavailable");
+    });
+    const hook = renderHook(() => usePersistedToggle({ name: "test" }));
+
+    act(() => hook.result.current.enable());
+
+    expect(storage).toHaveBeenCalledTimes(2);
+    expect(hook.result.current.on).toEqual(true);
   });
 
   test("enable persists value", () => {

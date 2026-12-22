@@ -1,7 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { useNumberField } from "../src/hooks/use-number-field";
 import * as mocks from "./mocks";
+
+function Testcase(props: { defaultValue?: number }) {
+  return useNumberField({ name: "field", ...props }).input.props.value;
+}
 
 describe("useNumberField", () => {
   test("idle", () => {
@@ -28,6 +33,18 @@ describe("useNumberField", () => {
     expect(result.current.changed).toEqual(false);
     expect(result.current.unchanged).toEqual(true);
     expect(result.current.empty).toEqual(false);
+  });
+
+  test("server", () => {
+    const html = renderToString(<Testcase />);
+
+    expect(html).toEqual("");
+  });
+
+  test("server - defaultValue", () => {
+    const html = renderToString(<Testcase defaultValue={123} />);
+
+    expect(html).toEqual("123");
   });
 
   test("defaultValue change", () => {

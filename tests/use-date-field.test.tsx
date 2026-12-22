@@ -1,7 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { useDateField } from "../src/hooks/use-date-field";
 import * as mocks from "./mocks";
+
+function Testcase(props: { defaultValue?: string }) {
+  return useDateField({ name: "field", ...props }).input.props.value;
+}
 
 describe("useDateField", () => {
   test("idle", () => {
@@ -28,6 +33,18 @@ describe("useDateField", () => {
     expect(result.current.changed).toEqual(false);
     expect(result.current.unchanged).toEqual(true);
     expect(result.current.empty).toEqual(false);
+  });
+
+  test("server", () => {
+    const html = renderToString(<Testcase />);
+
+    expect(html).toEqual("");
+  });
+
+  test("server - defaultValue", () => {
+    const html = renderToString(<Testcase defaultValue="2025-01-01" />);
+
+    expect(html).toEqual("2025-01-01");
   });
 
   test("defaultValue change", () => {

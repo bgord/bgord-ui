@@ -55,6 +55,20 @@ describe("ApiClient.fetch", () => {
     });
   });
 
+  test("happy path - server with cookie", async () => {
+    ApiClient.useServer(() => new Response());
+    const request = new Request(`${origin}/page`);
+    request.headers.set("cookie", "session=123");
+    using requestSpy = spyOn(global, "Request");
+
+    await ApiClient.fetch(path, request);
+
+    expect(requestSpy).toHaveBeenCalledTimes(1);
+    expect(Object.fromEntries(requestSpy.mock.calls[0]?.[1]?.headers as Headers)).toEqual({
+      cookie: "session=123",
+    });
+  });
+
   test("happy path - server without forwarded headers", async () => {
     const server = mock((_request: Request) => new Response());
     ApiClient.useServer(server);

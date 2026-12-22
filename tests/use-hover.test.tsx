@@ -1,5 +1,6 @@
 import { describe, expect, spyOn, test } from "bun:test";
 import { fireEvent, render, screen } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { useHover } from "../src/hooks/use-hover";
 
 function TestComponent(props: { enabled?: boolean }) {
@@ -84,5 +85,18 @@ describe("useHover", () => {
     fireEvent.mouseLeave(result);
 
     expect(result.textContent).toEqual("false");
+  });
+
+  test("server", () => {
+    using stack = new DisposableStack();
+    const original = globalThis.window;
+    stack.defer(() => {
+      globalThis.window = original;
+    });
+    Reflect.deleteProperty(globalThis, "window");
+
+    const html = renderToString(<TestComponent />);
+
+    expect(html).toEqual('<div data-testid="hoverable">false</div>');
   });
 });
