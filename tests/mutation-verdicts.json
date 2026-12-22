@@ -57,7 +57,7 @@
       "note": "src/hooks/use-load-more.ts - error message is swallowed by catch"
     },
     {
-      "review_key": "e92567b4a1c748d0",
+      "review_key": "9303a80aa7330df9",
       "verdict": "equivalent",
       "note": "src/hooks/use-load-more.ts - error message is swallowed by catch"
     },
@@ -87,7 +87,7 @@
       "note": "src/hooks/use-scroll-lock.ts - overwritten by acquire before any read"
     },
     {
-      "review_key": "a07ed38a2bbaca05",
+      "review_key": "724ab8b08f283524",
       "verdict": "equivalent",
       "note": "src/hooks/use-swipe-action.ts - zero offset is handled before, so > and >= agree"
     },
