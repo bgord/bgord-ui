@@ -130,7 +130,7 @@ describe("useMutation", () => {
     const event = {
       preventDefault: jest.fn(),
       currentTarget: form,
-    } as unknown as React.FormEvent<HTMLFormElement>;
+    } as unknown as React.SubmitEvent<HTMLFormElement>;
     const { result } = renderHook(() => useMutation({ perform: () => fetch(url), onSuccess }));
 
     await act(() => result.current.handleSubmit(event));

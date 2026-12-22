@@ -20,8 +20,8 @@ describe("usePullToRefresh", () => {
     render(<Feed onRefresh={jest.fn()} />);
     const feed = screen.getByTestId("feed");
 
-    expect(feed.dataset.kind).toEqual("idle");
-    expect(feed.dataset.distance).toEqual("0");
+    expect(feed.dataset["kind"]).toEqual("idle");
+    expect(feed.dataset["distance"]).toEqual("0");
   });
 
   test("follows the touch at half speed", () => {
@@ -31,8 +31,8 @@ describe("usePullToRefresh", () => {
     fireEvent.touchStart(feed, { touches: [{ clientX: 100, clientY: 100 }] });
     fireEvent.touchMove(feed, { touches: [{ clientX: 100, clientY: 160 }] });
 
-    expect(feed.dataset.kind).toEqual("pulling");
-    expect(feed.dataset.distance).toEqual("30");
+    expect(feed.dataset["kind"]).toEqual("pulling");
+    expect(feed.dataset["distance"]).toEqual("30");
   });
 
   test("ignores pulling up", () => {
@@ -42,8 +42,8 @@ describe("usePullToRefresh", () => {
     fireEvent.touchStart(feed, { touches: [{ clientX: 100, clientY: 100 }] });
     fireEvent.touchMove(feed, { touches: [{ clientX: 100, clientY: 40 }] });
 
-    expect(feed.dataset.kind).toEqual("pulling");
-    expect(feed.dataset.distance).toEqual("0");
+    expect(feed.dataset["kind"]).toEqual("pulling");
+    expect(feed.dataset["distance"]).toEqual("0");
   });
 
   test("armed at the threshold", () => {
@@ -53,8 +53,8 @@ describe("usePullToRefresh", () => {
     fireEvent.touchStart(feed, { touches: [{ clientX: 100, clientY: 100 }] });
     fireEvent.touchMove(feed, { touches: [{ clientX: 100, clientY: 228 }] });
 
-    expect(feed.dataset.kind).toEqual("armed");
-    expect(feed.dataset.distance).toEqual("64");
+    expect(feed.dataset["kind"]).toEqual("armed");
+    expect(feed.dataset["distance"]).toEqual("64");
   });
 
   test("armed - capped distance", () => {
@@ -64,8 +64,8 @@ describe("usePullToRefresh", () => {
     fireEvent.touchStart(feed, { touches: [{ clientX: 100, clientY: 100 }] });
     fireEvent.touchMove(feed, { touches: [{ clientX: 100, clientY: 500 }] });
 
-    expect(feed.dataset.kind).toEqual("armed");
-    expect(feed.dataset.distance).toEqual("64");
+    expect(feed.dataset["kind"]).toEqual("armed");
+    expect(feed.dataset["distance"]).toEqual("64");
   });
 
   test("disarmed by pulling back", () => {
@@ -76,8 +76,8 @@ describe("usePullToRefresh", () => {
 
     fireEvent.touchMove(feed, { touches: [{ clientX: 100, clientY: 200 }] });
 
-    expect(feed.dataset.kind).toEqual("pulling");
-    expect(feed.dataset.distance).toEqual("50");
+    expect(feed.dataset["kind"]).toEqual("pulling");
+    expect(feed.dataset["distance"]).toEqual("50");
   });
 
   test("pulling - ignores another touch", () => {
@@ -89,8 +89,8 @@ describe("usePullToRefresh", () => {
     fireEvent.touchStart(feed, { touches: [{ clientX: 100, clientY: 200 }] });
     fireEvent.touchMove(feed, { touches: [{ clientX: 100, clientY: 180 }] });
 
-    expect(feed.dataset.kind).toEqual("pulling");
-    expect(feed.dataset.distance).toEqual("40");
+    expect(feed.dataset["kind"]).toEqual("pulling");
+    expect(feed.dataset["distance"]).toEqual("40");
   });
 
   test("dead zone", () => {
@@ -100,8 +100,8 @@ describe("usePullToRefresh", () => {
     fireEvent.touchStart(feed, { touches: [{ clientX: 100, clientY: 100 }] });
     fireEvent.touchMove(feed, { touches: [{ clientX: 104, clientY: 108 }] });
 
-    expect(feed.dataset.kind).toEqual("pulling");
-    expect(feed.dataset.distance).toEqual("0");
+    expect(feed.dataset["kind"]).toEqual("pulling");
+    expect(feed.dataset["distance"]).toEqual("0");
   });
 
   test("dead zone - inside", () => {
@@ -111,8 +111,8 @@ describe("usePullToRefresh", () => {
     fireEvent.touchStart(feed, { touches: [{ clientX: 100, clientY: 100 }] });
     fireEvent.touchMove(feed, { touches: [{ clientX: 102, clientY: 104 }] });
 
-    expect(feed.dataset.kind).toEqual("pulling");
-    expect(feed.dataset.distance).toEqual("0");
+    expect(feed.dataset["kind"]).toEqual("pulling");
+    expect(feed.dataset["distance"]).toEqual("0");
   });
 
   test("ignores a horizontal swipe", () => {
@@ -123,8 +123,8 @@ describe("usePullToRefresh", () => {
     fireEvent.touchMove(feed, { touches: [{ clientX: 160, clientY: 104 }] });
     fireEvent.touchMove(feed, { touches: [{ clientX: 160, clientY: 300 }] });
 
-    expect(feed.dataset.kind).toEqual("idle");
-    expect(feed.dataset.distance).toEqual("0");
+    expect(feed.dataset["kind"]).toEqual("idle");
+    expect(feed.dataset["distance"]).toEqual("0");
   });
 
   test("ignores a diagonal swipe", () => {
@@ -134,8 +134,8 @@ describe("usePullToRefresh", () => {
     fireEvent.touchStart(feed, { touches: [{ clientX: 100, clientY: 100 }] });
     fireEvent.touchMove(feed, { touches: [{ clientX: 120, clientY: 120 }] });
 
-    expect(feed.dataset.kind).toEqual("idle");
-    expect(feed.dataset.distance).toEqual("0");
+    expect(feed.dataset["kind"]).toEqual("idle");
+    expect(feed.dataset["distance"]).toEqual("0");
   });
 
   test("keeps pulling after horizontal drift", () => {
@@ -146,8 +146,8 @@ describe("usePullToRefresh", () => {
 
     fireEvent.touchMove(feed, { touches: [{ clientX: 300, clientY: 200 }] });
 
-    expect(feed.dataset.kind).toEqual("pulling");
-    expect(feed.dataset.distance).toEqual("50");
+    expect(feed.dataset["kind"]).toEqual("pulling");
+    expect(feed.dataset["distance"]).toEqual("50");
   });
 
   test("ignores touches without points", () => {
@@ -157,8 +157,8 @@ describe("usePullToRefresh", () => {
 
     fireEvent.touchMove(feed, { touches: [{ clientX: 100, clientY: 300 }] });
 
-    expect(feed.dataset.kind).toEqual("idle");
-    expect(feed.dataset.distance).toEqual("0");
+    expect(feed.dataset["kind"]).toEqual("idle");
+    expect(feed.dataset["distance"]).toEqual("0");
   });
 
   test("ignores moves without points", () => {
@@ -169,8 +169,8 @@ describe("usePullToRefresh", () => {
 
     fireEvent.touchMove(feed, { touches: [] });
 
-    expect(feed.dataset.kind).toEqual("pulling");
-    expect(feed.dataset.distance).toEqual("30");
+    expect(feed.dataset["kind"]).toEqual("pulling");
+    expect(feed.dataset["distance"]).toEqual("30");
   });
 
   test("ignores the touch when scrolled", () => {
@@ -182,8 +182,8 @@ describe("usePullToRefresh", () => {
     fireEvent.touchStart(feed, { touches: [{ clientX: 100, clientY: 100 }] });
     fireEvent.touchMove(feed, { touches: [{ clientX: 100, clientY: 300 }] });
 
-    expect(feed.dataset.kind).toEqual("idle");
-    expect(feed.dataset.distance).toEqual("0");
+    expect(feed.dataset["kind"]).toEqual("idle");
+    expect(feed.dataset["distance"]).toEqual("0");
 
     Object.defineProperty(window, "scrollY", { configurable: true, value: originalScrollY });
   });
@@ -198,8 +198,8 @@ describe("usePullToRefresh", () => {
     fireEvent.touchEnd(feed);
 
     expect(onRefresh).not.toHaveBeenCalled();
-    expect(feed.dataset.kind).toEqual("idle");
-    expect(feed.dataset.distance).toEqual("0");
+    expect(feed.dataset["kind"]).toEqual("idle");
+    expect(feed.dataset["distance"]).toEqual("0");
   });
 
   test("springs back on cancel", () => {
@@ -212,8 +212,8 @@ describe("usePullToRefresh", () => {
     fireEvent.touchCancel(feed);
 
     expect(onRefresh).not.toHaveBeenCalled();
-    expect(feed.dataset.kind).toEqual("idle");
-    expect(feed.dataset.distance).toEqual("0");
+    expect(feed.dataset["kind"]).toEqual("idle");
+    expect(feed.dataset["distance"]).toEqual("0");
   });
 
   test("refreshes when released armed", () => {
@@ -226,8 +226,8 @@ describe("usePullToRefresh", () => {
     fireEvent.touchEnd(feed);
 
     expect(onRefresh).toHaveBeenCalledTimes(1);
-    expect(feed.dataset.kind).toEqual("refreshing");
-    expect(feed.dataset.distance).toEqual("64");
+    expect(feed.dataset["kind"]).toEqual("refreshing");
+    expect(feed.dataset["distance"]).toEqual("64");
   });
 
   test("refreshing - ignores touches", () => {
@@ -241,8 +241,8 @@ describe("usePullToRefresh", () => {
     fireEvent.touchMove(feed, { touches: [{ clientX: 100, clientY: 120 }] });
     fireEvent.touchCancel(feed);
 
-    expect(feed.dataset.kind).toEqual("refreshing");
-    expect(feed.dataset.distance).toEqual("64");
+    expect(feed.dataset["kind"]).toEqual("refreshing");
+    expect(feed.dataset["distance"]).toEqual("64");
   });
 
   test("settles after refreshing", async () => {
@@ -254,8 +254,8 @@ describe("usePullToRefresh", () => {
 
     await act(async () => fireEvent.touchEnd(feed));
 
-    expect(feed.dataset.kind).toEqual("idle");
-    expect(feed.dataset.distance).toEqual("0");
+    expect(feed.dataset["kind"]).toEqual("idle");
+    expect(feed.dataset["distance"]).toEqual("0");
   });
 
   test("settles after a failed refresh", async () => {
@@ -267,8 +267,8 @@ describe("usePullToRefresh", () => {
 
     await act(async () => fireEvent.touchEnd(feed));
 
-    expect(feed.dataset.kind).toEqual("idle");
-    expect(feed.dataset.distance).toEqual("0");
+    expect(feed.dataset["kind"]).toEqual("idle");
+    expect(feed.dataset["distance"]).toEqual("0");
   });
 
   test("armed - custom threshold", () => {
@@ -278,8 +278,8 @@ describe("usePullToRefresh", () => {
     fireEvent.touchStart(feed, { touches: [{ clientX: 100, clientY: 100 }] });
     fireEvent.touchMove(feed, { touches: [{ clientX: 100, clientY: 180 }] });
 
-    expect(feed.dataset.kind).toEqual("armed");
-    expect(feed.dataset.distance).toEqual("40");
+    expect(feed.dataset["kind"]).toEqual("armed");
+    expect(feed.dataset["distance"]).toEqual("40");
   });
 
   test("armed - custom threshold capped distance", () => {
@@ -289,7 +289,7 @@ describe("usePullToRefresh", () => {
     fireEvent.touchStart(feed, { touches: [{ clientX: 100, clientY: 100 }] });
     fireEvent.touchMove(feed, { touches: [{ clientX: 100, clientY: 500 }] });
 
-    expect(feed.dataset.kind).toEqual("armed");
-    expect(feed.dataset.distance).toEqual("40");
+    expect(feed.dataset["kind"]).toEqual("armed");
+    expect(feed.dataset["distance"]).toEqual("40");
   });
 });

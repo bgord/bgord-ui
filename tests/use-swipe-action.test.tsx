@@ -23,8 +23,8 @@ describe("useSwipeAction", () => {
     render(<Row onSwipe={jest.fn()} />);
     const row = screen.getByTestId("row");
 
-    expect(row.dataset.kind).toEqual("idle");
-    expect(row.dataset.direction).toEqual("none");
+    expect(row.dataset["kind"]).toEqual("idle");
+    expect(row.dataset["direction"]).toEqual("none");
     expect(row.style.translate).toEqual("0px");
   });
 
@@ -35,8 +35,8 @@ describe("useSwipeAction", () => {
     fireEvent.pointerDown(row, { ...touch, clientX: 100 });
     fireEvent.pointerMove(row, { ...touch, clientX: 108 });
 
-    expect(row.dataset.kind).toEqual("pulling");
-    expect(row.dataset.direction).toEqual("none");
+    expect(row.dataset["kind"]).toEqual("pulling");
+    expect(row.dataset["direction"]).toEqual("none");
     expect(row.style.translate).toEqual("0px");
   });
 
@@ -47,8 +47,8 @@ describe("useSwipeAction", () => {
     fireEvent.pointerDown(row, { ...touch, clientX: 100 });
     fireEvent.pointerMove(row, { ...touch, clientX: 104 });
 
-    expect(row.dataset.kind).toEqual("pulling");
-    expect(row.dataset.direction).toEqual("none");
+    expect(row.dataset["kind"]).toEqual("pulling");
+    expect(row.dataset["direction"]).toEqual("none");
     expect(row.style.translate).toEqual("0px");
   });
 
@@ -59,8 +59,8 @@ describe("useSwipeAction", () => {
     fireEvent.pointerDown(row, { ...touch, clientX: 100 });
     fireEvent.pointerMove(row, { ...touch, clientX: 150 });
 
-    expect(row.dataset.kind).toEqual("pulling");
-    expect(row.dataset.direction).toEqual("right");
+    expect(row.dataset["kind"]).toEqual("pulling");
+    expect(row.dataset["direction"]).toEqual("right");
     expect(row.style.translate).toEqual("50px");
   });
 
@@ -71,8 +71,8 @@ describe("useSwipeAction", () => {
     fireEvent.pointerDown(row, { ...touch, clientX: 100 });
     fireEvent.pointerMove(row, { ...touch, clientX: 50 });
 
-    expect(row.dataset.kind).toEqual("pulling");
-    expect(row.dataset.direction).toEqual("left");
+    expect(row.dataset["kind"]).toEqual("pulling");
+    expect(row.dataset["direction"]).toEqual("left");
     expect(row.style.translate).toEqual("-50px");
   });
 
@@ -84,8 +84,8 @@ describe("useSwipeAction", () => {
 
     fireEvent.pointerMove(row, { ...touch, clientX: 104 });
 
-    expect(row.dataset.kind).toEqual("pulling");
-    expect(row.dataset.direction).toEqual("right");
+    expect(row.dataset["kind"]).toEqual("pulling");
+    expect(row.dataset["direction"]).toEqual("right");
     expect(row.style.translate).toEqual("4px");
   });
 
@@ -96,8 +96,8 @@ describe("useSwipeAction", () => {
     fireEvent.pointerDown(row, { ...touch, clientX: 100 });
     fireEvent.pointerMove(row, { ...touch, clientX: 4 });
 
-    expect(row.dataset.kind).toEqual("armed");
-    expect(row.dataset.direction).toEqual("left");
+    expect(row.dataset["kind"]).toEqual("armed");
+    expect(row.dataset["direction"]).toEqual("left");
     expect(row.style.translate).toEqual("-96px");
   });
 
@@ -108,7 +108,7 @@ describe("useSwipeAction", () => {
     fireEvent.pointerDown(row, { ...touch, clientX: 100 });
     fireEvent.pointerMove(row, { ...touch, clientX: 160 });
 
-    expect(row.dataset.kind).toEqual("armed");
+    expect(row.dataset["kind"]).toEqual("armed");
     expect(row.style.translate).toEqual("60px");
   });
 
@@ -120,7 +120,7 @@ describe("useSwipeAction", () => {
 
     fireEvent.pointerMove(row, { ...touch, clientX: 150 });
 
-    expect(row.dataset.kind).toEqual("pulling");
+    expect(row.dataset["kind"]).toEqual("pulling");
     expect(row.style.translate).toEqual("50px");
   });
 
@@ -133,7 +133,7 @@ describe("useSwipeAction", () => {
     fireEvent.pointerDown(row, { ...touch, clientX: 300 });
     fireEvent.pointerMove(row, { ...touch, clientX: 160 });
 
-    expect(row.dataset.kind).toEqual("pulling");
+    expect(row.dataset["kind"]).toEqual("pulling");
     expect(row.style.translate).toEqual("60px");
   });
 
@@ -145,7 +145,7 @@ describe("useSwipeAction", () => {
     fireEvent.pointerMove(row, { ...touch, clientX: 104, clientY: 160 });
     fireEvent.pointerMove(row, { ...touch, clientX: 250, clientY: 160 });
 
-    expect(row.dataset.kind).toEqual("idle");
+    expect(row.dataset["kind"]).toEqual("idle");
     expect(row.style.translate).toEqual("0px");
   });
 
@@ -156,7 +156,7 @@ describe("useSwipeAction", () => {
     fireEvent.pointerDown(row, { ...touch, clientX: 100, clientY: 100 });
     fireEvent.pointerMove(row, { ...touch, clientX: 120, clientY: 120 });
 
-    expect(row.dataset.kind).toEqual("idle");
+    expect(row.dataset["kind"]).toEqual("idle");
     expect(row.style.translate).toEqual("0px");
   });
 
@@ -168,7 +168,7 @@ describe("useSwipeAction", () => {
 
     fireEvent.pointerMove(row, { ...touch, clientX: 160, clientY: 300 });
 
-    expect(row.dataset.kind).toEqual("pulling");
+    expect(row.dataset["kind"]).toEqual("pulling");
     expect(row.style.translate).toEqual("60px");
   });
 
@@ -179,7 +179,7 @@ describe("useSwipeAction", () => {
     fireEvent.pointerDown(row, { ...touch, pointerType: "mouse", clientX: 100 });
     fireEvent.pointerMove(row, { ...touch, pointerType: "mouse", clientX: 250 });
 
-    expect(row.dataset.kind).toEqual("idle");
+    expect(row.dataset["kind"]).toEqual("idle");
     expect(row.style.translate).toEqual("0px");
   });
 
@@ -190,7 +190,7 @@ describe("useSwipeAction", () => {
     fireEvent.pointerDown(row, { ...touch, isPrimary: false, clientX: 100 });
     fireEvent.pointerMove(row, { ...touch, clientX: 250 });
 
-    expect(row.dataset.kind).toEqual("idle");
+    expect(row.dataset["kind"]).toEqual("idle");
     expect(row.style.translate).toEqual("0px");
   });
 
@@ -204,7 +204,7 @@ describe("useSwipeAction", () => {
     fireEvent.pointerUp(row, touch);
 
     expect(onSwipe).not.toHaveBeenCalled();
-    expect(row.dataset.kind).toEqual("idle");
+    expect(row.dataset["kind"]).toEqual("idle");
     expect(row.style.translate).toEqual("0px");
   });
 
@@ -218,7 +218,7 @@ describe("useSwipeAction", () => {
     fireEvent.pointerUp(row, touch);
 
     expect(onSwipe).not.toHaveBeenCalled();
-    expect(row.dataset.kind).toEqual("idle");
+    expect(row.dataset["kind"]).toEqual("idle");
     expect(row.style.translate).toEqual("0px");
   });
 
@@ -231,7 +231,7 @@ describe("useSwipeAction", () => {
     fireEvent.pointerUp(row, touch);
 
     expect(onSwipe).not.toHaveBeenCalled();
-    expect(row.dataset.kind).toEqual("idle");
+    expect(row.dataset["kind"]).toEqual("idle");
   });
 
   test("springs back on cancel", () => {
@@ -244,7 +244,7 @@ describe("useSwipeAction", () => {
     fireEvent.pointerCancel(row, touch);
 
     expect(onSwipe).not.toHaveBeenCalled();
-    expect(row.dataset.kind).toEqual("idle");
+    expect(row.dataset["kind"]).toEqual("idle");
     expect(row.style.translate).toEqual("0px");
   });
 
@@ -258,8 +258,8 @@ describe("useSwipeAction", () => {
     fireEvent.pointerUp(row, touch);
 
     expect(onSwipe).toHaveBeenCalledWith("right");
-    expect(row.dataset.kind).toEqual("committed");
-    expect(row.dataset.direction).toEqual("right");
+    expect(row.dataset["kind"]).toEqual("committed");
+    expect(row.dataset["direction"]).toEqual("right");
     expect(row.style.translate).toEqual("100%");
   });
 
@@ -273,8 +273,8 @@ describe("useSwipeAction", () => {
     fireEvent.pointerUp(row, touch);
 
     expect(onSwipe).toHaveBeenCalledWith("left");
-    expect(row.dataset.kind).toEqual("committed");
-    expect(row.dataset.direction).toEqual("left");
+    expect(row.dataset["kind"]).toEqual("committed");
+    expect(row.dataset["direction"]).toEqual("left");
     expect(row.style.translate).toEqual("-100%");
   });
 
@@ -288,7 +288,7 @@ describe("useSwipeAction", () => {
     fireEvent.pointerDown(row, { ...touch, clientX: 100 });
     fireEvent.pointerMove(row, { ...touch, clientX: 150 });
 
-    expect(row.dataset.kind).toEqual("committed");
+    expect(row.dataset["kind"]).toEqual("committed");
     expect(row.style.translate).toEqual("100%");
   });
 
@@ -300,7 +300,7 @@ describe("useSwipeAction", () => {
 
     await act(async () => fireEvent.pointerUp(row, touch));
 
-    expect(row.dataset.kind).toEqual("committed");
+    expect(row.dataset["kind"]).toEqual("committed");
     expect(row.style.translate).toEqual("100%");
   });
 
@@ -312,7 +312,7 @@ describe("useSwipeAction", () => {
 
     await act(async () => fireEvent.pointerUp(row, touch));
 
-    expect(row.dataset.kind).toEqual("idle");
+    expect(row.dataset["kind"]).toEqual("idle");
     expect(row.style.translate).toEqual("0px");
   });
 
@@ -324,7 +324,7 @@ describe("useSwipeAction", () => {
 
     await act(async () => fireEvent.pointerUp(row, touch));
 
-    expect(row.dataset.kind).toEqual("idle");
+    expect(row.dataset["kind"]).toEqual("idle");
     expect(row.style.translate).toEqual("0px");
   });
 });
