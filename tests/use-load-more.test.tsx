@@ -186,8 +186,9 @@ describe("useLoadMore", () => {
 
   test("refresh - without first", async () => {
     const load = jest.fn();
+    const initialProps: Props = { key: null };
     const { result, rerender } = renderHook((props: Props) => useLoadMore({ ...props, load }), {
-      initialProps: { key: null },
+      initialProps,
     });
 
     await act(async () => rerender({ key: null, first }));
