@@ -169,7 +169,7 @@ describe("useNumberField", () => {
     expect(input.value).toEqual("");
 
     // handleChange/clear
-    fireEvent.change(input, { target: { value: value } });
+    fireEvent.change(input, { target: { value } });
 
     expect(input.value).toEqual(value);
 

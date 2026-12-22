@@ -59,12 +59,12 @@ export function useMutation(options: UseMutationOptions): UseMutationReturnType 
 
       if (!response.ok) {
         dispatch({ type: "ERROR", error: null });
-        await options.onError?.(null, { form: form });
+        await options.onError?.(null, { form });
         return;
       }
 
       dispatch({ type: "DONE" });
-      await options.onSuccess?.(response, { form: form });
+      await options.onSuccess?.(response, { form });
 
       if (options.autoResetDelayMs) {
         setTimeout(() => dispatch({ type: "RESET" }), options.autoResetDelayMs);
@@ -74,7 +74,7 @@ export function useMutation(options: UseMutationOptions): UseMutationReturnType 
     } catch (error) {
       pending.current = false;
       dispatch({ type: "ERROR", error });
-      await options.onError?.(error, { form: form });
+      await options.onError?.(error, { form });
       return;
     }
   };

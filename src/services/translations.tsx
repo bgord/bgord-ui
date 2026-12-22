@@ -38,7 +38,7 @@ export function useTranslations(): TranslateType {
       const translation = value.translations[key];
 
       if (!translation) {
-        // biome-ignore lint: lint/suspicious/noConsole
+        // eslint-disable-next-line no-console
         console.warn(`[@bgord/ui] missing translation for key: ${key}`);
         return key;
       }
@@ -57,7 +57,7 @@ export function useTranslations(): TranslateType {
           const form = candidates.get(category) ?? candidates.get("other");
 
           if (form === undefined) {
-            // biome-ignore lint: lint/suspicious/noConsole
+            // eslint-disable-next-line no-console
             console.warn(`[@bgord/ui] missing plural form: ${category} for key: ${key}`);
             return block;
           }

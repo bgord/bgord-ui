@@ -48,7 +48,7 @@ describe("useFocusKeyboardShortcut", () => {
   });
 
   test("ref keeps the identity", () => {
-    const hook = renderHook(({ shortcut }) => useFocusKeyboardShortcut<HTMLInputElement>(shortcut), {
+    const hook = renderHook(({ shortcut }) => useFocusKeyboardShortcut(shortcut), {
       initialProps: { shortcut: "k" },
     });
     const ref = hook.result.current.ref;
@@ -59,7 +59,7 @@ describe("useFocusKeyboardShortcut", () => {
   });
 
   test("ref keeps the identity - shortcut change", () => {
-    const hook = renderHook(({ shortcut }) => useFocusKeyboardShortcut<HTMLInputElement>(shortcut), {
+    const hook = renderHook(({ shortcut }) => useFocusKeyboardShortcut(shortcut), {
       initialProps: { shortcut: "k" },
     });
     const ref = hook.result.current.ref;

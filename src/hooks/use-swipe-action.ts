@@ -92,14 +92,18 @@ function transition(state: SwipeActionState, event: SwipeActionEvent): SwipeActi
   }
 }
 
+function toDirection(offset: number): SwipeActionDirection | null {
+  if (offset === 0) return null;
+  return offset > 0 ? SwipeActionDirection.right : SwipeActionDirection.left;
+}
+
 export function useSwipeAction(config: UseSwipeActionConfig): UseSwipeActionReturnType {
   const enabled = config.enabled ?? true;
   const threshold = config.threshold ?? 96;
 
   const [state, send] = useReducer(transition, { kind: SwipeActionStateKind.idle, offset: 0 });
 
-  const direction =
-    state.offset === 0 ? null : state.offset > 0 ? SwipeActionDirection.right : SwipeActionDirection.left;
+  const direction = toDirection(state.offset);
 
   const translate =
     state.kind === SwipeActionStateKind.committed ? `${Math.sign(state.offset) * 100}%` : `${state.offset}px`;

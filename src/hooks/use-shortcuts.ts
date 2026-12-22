@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { tinykeys } from "tinykeys";
 
-type UseShortcutsConfigType = { [key: string]: (event: KeyboardEvent) => void };
+type UseShortcutsConfigType = Record<string, (event: KeyboardEvent) => void>;
 
 type UseShortcutsOptionsType = { enabled?: boolean };
 

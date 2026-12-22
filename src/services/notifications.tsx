@@ -4,6 +4,7 @@ import {
   use,
   useCallback,
   useEffect,
+  useMemo,
   useReducer,
   useRef,
 } from "react";
@@ -85,11 +86,12 @@ export function NotificationProvider(props: NotificationProviderPropsType) {
     };
   }, []);
 
-  return (
-    <NotificationContext.Provider value={{ notifications: state.notifications, notify, dismiss, dismissAll }}>
-      {props.children}
-    </NotificationContext.Provider>
+  const value = useMemo(
+    () => ({ notifications: state.notifications, notify, dismiss, dismissAll }),
+    [state.notifications, notify, dismiss, dismissAll],
   );
+
+  return <NotificationContext.Provider value={value}>{props.children}</NotificationContext.Provider>;
 }
 
 export function useNotifications(): NotificationContextValueType["notifications"] {

@@ -136,7 +136,7 @@ describe("useKeyboardShortcuts", () => {
   test("changed keys", () => {
     using handlerSpy = spyOn(handlers, "k");
     const { rerender } = renderHook(({ config }) => useShortcuts(config), {
-      initialProps: { config: {} as Record<string, (event: KeyboardEvent) => void> },
+      initialProps: { config: {} },
     });
     rerender({ config: handlers });
 

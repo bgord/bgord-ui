@@ -1,6 +1,6 @@
 export class TimeZoneOffset {
   static get() {
-    // biome-ignore lint: lint/style/noRestrictedGlobals
+    // eslint-disable-next-line no-restricted-globals
     return { "time-zone-offset": new Date().getTimezoneOffset().toString() };
   }
 }

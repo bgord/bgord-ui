@@ -8,8 +8,8 @@ export class CalendarDay {
   static from(value: string): CalendarDay {
     const [year, month, day] = value.split("-").map(Number);
 
-    // biome-ignore lint: lint/style/noRestrictedGlobals
-    return new CalendarDay(Date.UTC(year!, month! - 1, day!));
+    // eslint-disable-next-line no-restricted-globals
+    return new CalendarDay(Date.UTC(year!, month! - 1, day));
   }
 
   static fromInstant(timestamp: number, timeZone?: string): CalendarDay {

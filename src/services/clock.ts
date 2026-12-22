@@ -1,11 +1,11 @@
 export class Clock {
   static now(): number {
-    // biome-ignore lint: lint/style/noRestrictedGlobals
+    // eslint-disable-next-line no-restricted-globals
     return Date.now();
   }
 
   static iso(timestamp: number): string {
-    // biome-ignore lint: lint/style/noRestrictedGlobals
+    // eslint-disable-next-line no-restricted-globals
     return new Date(timestamp).toISOString();
   }
 }

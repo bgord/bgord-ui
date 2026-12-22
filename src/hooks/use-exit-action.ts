@@ -23,7 +23,7 @@ export function useExitAction(options: UseExitActionOptionsType): UseExitActionR
 
   const trigger = (event: React.MouseEvent) => {
     event.preventDefault();
-    if (phase === "idle") setPhase(UseExitActionPhase.exiting);
+    if (phase === UseExitActionPhase.idle) setPhase(UseExitActionPhase.exiting);
   };
 
   const onAnimationEnd = async (event: React.AnimationEvent) => {
@@ -32,7 +32,10 @@ export function useExitAction(options: UseExitActionOptionsType): UseExitActionR
     await options.action();
   };
 
-  const attach = phase === "exiting" ? { "data-animation": options.animation, onAnimationEnd } : undefined;
+  const attach =
+    phase === UseExitActionPhase.exiting
+      ? { "data-animation": options.animation, onAnimationEnd }
+      : undefined;
 
-  return { visible: phase !== "gone", attach, trigger };
+  return { visible: phase !== UseExitActionPhase.gone, attach, trigger };
 }

@@ -17,7 +17,7 @@ export function useWakeLock(enabled = true): void {
 
     return () => {
       document.removeEventListener("visibilitychange", request);
-      sentinel.then((lock) => lock?.release());
+      void sentinel.then((lock) => lock?.release());
     };
   }, [enabled]);
 }

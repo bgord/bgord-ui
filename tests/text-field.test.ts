@@ -42,11 +42,11 @@ describe("TextField", () => {
     expect(TextField.compare(TextField.EMPTY, "abc")).toEqual(false);
   });
 
-  test("compare - non-empty and non-empty", () => {
+  test("compare - non-empty and equal", () => {
     expect(TextField.compare("abc", "abc")).toEqual(true);
   });
 
-  test("compare - non-empty and non-empty", () => {
+  test("compare - non-empty and different", () => {
     expect(TextField.compare("def", "abc")).toEqual(false);
   });
 });

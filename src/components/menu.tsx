@@ -41,6 +41,7 @@ export function Menu(props: React.JSX.IntrinsicElements["div"] & { name: string 
   useClickOutside(root, toggle.disable);
 
   return (
+    // eslint-disable-next-line react/jsx-no-constructed-context-values
     <MenuContext.Provider value={{ toggle, trigger, content }}>
       <div
         data-position="relative"

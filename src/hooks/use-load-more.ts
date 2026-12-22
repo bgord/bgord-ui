@@ -91,7 +91,7 @@ export function useLoadMore<Entry, Cursor>(
   const next = last ? last.next : null;
 
   const more = async () => {
-    if (pending.current || (last && last.next === null)) return;
+    if (pending.current || last?.next === null) return;
 
     const started = start(list);
 

@@ -42,11 +42,11 @@ describe("DateField", () => {
     expect(DateField.compare(DateField.EMPTY, "2025/01/01")).toEqual(false);
   });
 
-  test("compare - non-empty and non-empty", () => {
+  test("compare - non-empty and equal", () => {
     expect(DateField.compare("2025/01/01", "2025/01/01")).toEqual(true);
   });
 
-  test("compare - non-empty and non-empty", () => {
+  test("compare - non-empty and different", () => {
     expect(DateField.compare("2025/01/02", "2025/01/01")).toEqual(false);
   });
 });
