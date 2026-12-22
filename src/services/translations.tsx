@@ -1,11 +1,11 @@
 import { createContext, use, useCallback, useMemo } from "react";
 
-// Apps augment it with `key` to narrow the accepted translation keys
+// Apps must augment it with `key`, otherwise no translation key typechecks
 export interface TranslationsRegistry {}
 
 export type TranslationsKeyType = TranslationsRegistry extends { key: infer Key extends string }
   ? Key
-  : string;
+  : "Register translation keys in TranslationsRegistry";
 
 export type TranslationsValueType = string;
 
