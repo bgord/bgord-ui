@@ -155,6 +155,27 @@ describe("useLoadMore", () => {
     expect(result.current.state).toEqual(LoadMoreState.idle);
   });
 
+  test("more - after key changed while loading", async () => {
+    let resolve: (page: Page) => void = () => {};
+    const load = jest
+      .fn()
+      .mockReturnValueOnce(new Promise<Page>((r) => (resolve = r)))
+      .mockResolvedValueOnce(second);
+    const { result, rerender } = renderHook((props: Props) => useLoadMore({ ...props, load }), {
+      initialProps: { key: { status: "read" }, first },
+    });
+    act(() => {
+      result.current.more();
+    });
+    rerender({ key: { status: "dismissed" }, first: refreshed });
+
+    await act(() => result.current.more());
+    await act(async () => resolve(last));
+
+    expect(load).toHaveBeenCalledTimes(2);
+    expect(result.current.entries).toEqual(["b", "c", "c", "d"]);
+  });
+
   test("refresh", async () => {
     const load = jest.fn().mockResolvedValueOnce(second).mockResolvedValueOnce(refreshedSecond);
     const { result, rerender } = renderHook((props: Props) => useLoadMore({ ...props, load }), {

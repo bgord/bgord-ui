@@ -57,8 +57,13 @@ export function useLoadMore<Entry, Cursor>(
     if (started !== token.current) return;
 
     pending.current = false;
-    setList((current) => (current.hash === hash ? update(current) : current));
+    setList(update);
   };
+
+  useEffect(() => {
+    token.current++;
+    pending.current = false;
+  }, [hash]);
 
   useEffect(() => {
     if (list.hash !== hash || list.first === options.first || !options.first) return;
