@@ -104,7 +104,7 @@ describe("useKeyboardShortcuts", () => {
       ({ callback, press }) => {
         useShortcuts({ k: callback });
         useLayoutEffect(() => {
-          if (press) fireEvent.keyDown(window, { key: "k", code: "KeyK" });
+          if (press) window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", code: "KeyK" }));
         });
       },
       { initialProps: { callback: old.k, press: false } },
@@ -122,7 +122,7 @@ describe("useKeyboardShortcuts", () => {
       ({ enabled }: { enabled: boolean }) => {
         useShortcuts(handlers, { enabled });
         useLayoutEffect(() => {
-          if (enabled) fireEvent.keyDown(window, { key: "k", code: "KeyK" });
+          if (enabled) window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", code: "KeyK" }));
         });
       },
       { initialProps: { enabled: false } },
