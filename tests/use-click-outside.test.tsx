@@ -3,6 +3,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { useRef } from "react";
 import { useClickOutside } from "../src/hooks/use-click-outside";
 
+const rect = { left: 100, top: 100, right: 300, bottom: 300 };
+
 function Box({ onOutside }: { onOutside: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   useClickOutside(ref, onOutside);
@@ -41,19 +43,7 @@ describe("useClickOutside", () => {
     const clickHandlerSpy = jest.fn();
     render(<Dialog onOutside={clickHandlerSpy} />);
     const dialog = screen.getByTestId("dialog");
-    Object.defineProperty(dialog, "getBoundingClientRect", {
-      value: () => ({
-        left: 100,
-        top: 100,
-        right: 300,
-        bottom: 300,
-        width: 200,
-        height: 200,
-        x: 100,
-        y: 100,
-        toJSON: () => {},
-      }),
-    });
+    Object.defineProperty(dialog, "getBoundingClientRect", { value: () => rect });
 
     fireEvent.mouseDown(dialog, { clientX: 0, clientY: 0, bubbles: true });
 
@@ -78,19 +68,7 @@ describe("useClickOutside", () => {
     const clickHandlerSpy = jest.fn();
     render(<Dialog onOutside={clickHandlerSpy} />);
     const dialog = screen.getByTestId("dialog");
-    Object.defineProperty(dialog, "getBoundingClientRect", {
-      value: () => ({
-        left: 100,
-        top: 100,
-        right: 300,
-        bottom: 300,
-        width: 200,
-        height: 200,
-        x: 100,
-        y: 100,
-        toJSON: () => {},
-      }),
-    });
+    Object.defineProperty(dialog, "getBoundingClientRect", { value: () => rect });
 
     fireEvent.mouseDown(dialog, { clientX, clientY, bubbles: true });
 
@@ -100,19 +78,7 @@ describe("useClickOutside", () => {
   test("click inside - dialog", () => {
     const clickHandlerSpy = jest.fn();
     render(<Dialog onOutside={clickHandlerSpy} />);
-    Object.defineProperty(screen.getByTestId("dialog"), "getBoundingClientRect", {
-      value: () => ({
-        left: 100,
-        top: 100,
-        right: 300,
-        bottom: 300,
-        width: 200,
-        height: 200,
-        x: 100,
-        y: 100,
-        toJSON: () => {},
-      }),
-    });
+    Object.defineProperty(screen.getByTestId("dialog"), "getBoundingClientRect", { value: () => rect });
 
     fireEvent.mouseDown(screen.getByTestId("dlg-inner"), { clientX: 0, clientY: 0 });
 
@@ -122,19 +88,7 @@ describe("useClickOutside", () => {
   test("click inside - dialog - content box", () => {
     const clickHandlerSpy = jest.fn();
     render(<Dialog onOutside={clickHandlerSpy} />);
-    Object.defineProperty(screen.getByTestId("dialog"), "getBoundingClientRect", {
-      value: () => ({
-        left: 100,
-        top: 100,
-        right: 300,
-        bottom: 300,
-        width: 200,
-        height: 200,
-        x: 100,
-        y: 100,
-        toJSON: () => {},
-      }),
-    });
+    Object.defineProperty(screen.getByTestId("dialog"), "getBoundingClientRect", { value: () => rect });
 
     fireEvent.mouseDown(screen.getByTestId("dialog"), { clientX: 200, clientY: 200, bubbles: true });
 
@@ -153,19 +107,7 @@ describe("useClickOutside", () => {
   test("touch inside - dialog - content box", () => {
     const clickHandlerSpy = jest.fn();
     render(<Dialog onOutside={clickHandlerSpy} />);
-    Object.defineProperty(screen.getByTestId("dialog"), "getBoundingClientRect", {
-      value: () => ({
-        left: 100,
-        top: 100,
-        right: 300,
-        bottom: 300,
-        width: 200,
-        height: 200,
-        x: 100,
-        y: 100,
-        toJSON: () => {},
-      }),
-    });
+    Object.defineProperty(screen.getByTestId("dialog"), "getBoundingClientRect", { value: () => rect });
 
     fireEvent.touchStart(screen.getByTestId("dialog"), {
       touches: [{ clientX: 200, clientY: 200 }],
@@ -178,19 +120,7 @@ describe("useClickOutside", () => {
   test("touch outside - backdrop - no touches", () => {
     const clickHandlerSpy = jest.fn();
     render(<Dialog onOutside={clickHandlerSpy} />);
-    Object.defineProperty(screen.getByTestId("dialog"), "getBoundingClientRect", {
-      value: () => ({
-        left: 100,
-        top: 100,
-        right: 300,
-        bottom: 300,
-        width: 200,
-        height: 200,
-        x: 100,
-        y: 100,
-        toJSON: () => {},
-      }),
-    });
+    Object.defineProperty(screen.getByTestId("dialog"), "getBoundingClientRect", { value: () => rect });
 
     fireEvent.touchStart(screen.getByTestId("dialog"), { touches: [], bubbles: true });
 

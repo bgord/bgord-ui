@@ -10,18 +10,20 @@ export function useClickOutside<T extends HTMLElement>(
 
       if (!element) return;
 
-      if (element.contains(event.target as Node)) {
-        if (event.target === element) {
-          const { left, right, top, bottom } = element.getBoundingClientRect();
+      // A click on the dialog backdrop targets the dialog itself, only the coordinates tell them apart
+      if (event.target === element) {
+        const { left, right, top, bottom } = element.getBoundingClientRect();
+        const point = event instanceof MouseEvent ? event : event.touches[0];
 
-          const clientX = event instanceof MouseEvent ? event.clientX : (event.touches[0]?.clientX ?? 0);
-          const clientY = event instanceof MouseEvent ? event.clientY : (event.touches[0]?.clientY ?? 0);
+        const inside =
+          point &&
+          point.clientX >= left &&
+          point.clientX <= right &&
+          point.clientY >= top &&
+          point.clientY <= bottom;
 
-          const targetsElement = clientX >= left && clientX <= right && clientY >= top && clientY <= bottom;
-
-          if (targetsElement) return;
-        } else return;
-      }
+        if (inside) return;
+      } else if (element.contains(event.target as Node)) return;
 
       handler(event);
     }
