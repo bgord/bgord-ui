@@ -2,11 +2,6 @@
   "schema_version": "1",
   "verdicts": [
     {
-      "review_key": "83b86147dd021614",
-      "verdict": "equivalent",
-      "note": "src/hooks/use-hover.ts - the toggle name only feeds aria attributes that are not used here"
-    },
-    {
       "review_key": "0e9d6f3b727d4cfb",
       "verdict": "equivalent",
       "note": "src/hooks/use-load-more.ts - list is reset during render on key change, so the guards overlap"
