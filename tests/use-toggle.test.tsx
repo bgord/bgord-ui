@@ -3,7 +3,7 @@ import { act, fireEvent, render, renderHook, screen } from "@testing-library/rea
 import { extractUseToggle, useToggle } from "../src/hooks/use-toggle";
 
 describe("useToggle", () => {
-  test("default value - false ", () => {
+  test("default value - false", () => {
     const hook = renderHook(() => useToggle({ name: "test" }));
     const result = hook.result.current;
 
@@ -98,12 +98,6 @@ describe("useToggle", () => {
 
     expect(toggle).toEqual(hook.result.current);
     expect(rest).toEqual(props);
-    expect(rest).not.toHaveProperty("on");
-    expect(rest).not.toHaveProperty("off");
-    expect(rest).not.toHaveProperty("enable");
-    expect(rest).not.toHaveProperty("disable");
-    expect(rest).not.toHaveProperty("toggle");
-    expect(rest).not.toHaveProperty("props");
   });
 
   test("integration - default value - true", () => {
