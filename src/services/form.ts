@@ -21,25 +21,18 @@ export class Form {
   static input(config: PatternTextConfigType): React.ComponentPropsWithoutRef<"input"> {
     const required = config.required ?? true;
 
-    if (config.min && !config.max) return { pattern: `.{${config.min},}`, required };
-    if (config.min && config.max) return { pattern: `.{${config.min},${config.max}}`, required };
-    if (config.max) return { pattern: `.{0,${config.max}}`, required };
-    return { pattern: undefined, required };
+    if (!config.min && !config.max) return { pattern: undefined, required };
+    return { pattern: `.{${config.min ?? 0},${config.max ?? ""}}`, required };
   }
 
   static textarea(config: PatternTextConfigType): React.ComponentPropsWithoutRef<"textarea"> {
-    const required = config.required ?? true;
-
-    if (config.min && !config.max) return { minLength: config.min, required };
-    if (config.min && config.max) return { minLength: config.min, maxLength: config.max, required };
-    if (config.max) return { maxLength: config.max, required };
-    return { required };
+    return { minLength: config.min, maxLength: config.max, required: config.required ?? true };
   }
 
   static exact(config: PatternExactConfigType): React.ComponentPropsWithoutRef<"input"> {
     const required = config.required ?? true;
 
-    return { pattern: config.text, required };
+    return { pattern: config.text.replaceAll(/[\\^$.*+?()[\]{}|]/g, "\\$&"), required };
   }
 
   static date = { ...dates, min: dates, max: dates };
