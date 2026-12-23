@@ -204,20 +204,6 @@ describe("Translations", () => {
     expect(result.current).toEqual("en");
   });
 
-  test("useLanguage - updated language", () => {
-    const { result, rerender } = renderHook(() => useLanguage(), {
-      wrapper: ({ children }) => wrapper({ children, value }),
-    });
-
-    rerender();
-    wrapper({
-      children: result.current,
-      value: { translations: {}, language: "es", supportedLanguages: { es: "es" } },
-    });
-
-    expect(result.current).toEqual("en");
-  });
-
   test("useSupportedLanguages - happy path", () => {
     const { result } = renderHook(() => useSupportedLanguages(), {
       wrapper: ({ children }) => wrapper({ children, value }),

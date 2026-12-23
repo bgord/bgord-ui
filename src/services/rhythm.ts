@@ -6,33 +6,30 @@ const DEFAULT_BASE_PX = 12;
 export function Rhythm(base: RhythmBaseType = DEFAULT_BASE_PX) {
   return {
     times(times: RhythmTimesType) {
-      const result = base * times;
+      const raw = base * times;
+      const px = `${raw}px`;
 
       const dimensions = {
-        height: { height: px(result) },
-        minHeight: { minHeight: px(result) },
-        maxHeight: { maxHeight: px(result) },
-        width: { width: px(result) },
-        minWidth: { minWidth: px(result) },
-        maxWidth: { maxWidth: px(result) },
-        square: { height: px(result), width: px(result) },
+        height: { height: px },
+        minHeight: { minHeight: px },
+        maxHeight: { maxHeight: px },
+        width: { width: px },
+        minWidth: { minWidth: px },
+        maxWidth: { maxWidth: px },
+        square: { height: px, width: px },
       };
 
       const style = {
-        height: { style: { height: px(result) } },
-        minHeight: { style: { minHeight: px(result) } },
-        maxHeight: { style: { maxHeight: px(result) } },
-        width: { style: { width: px(result) } },
-        minWidth: { style: { minWidth: px(result) } },
-        maxWidth: { style: { maxWidth: px(result) } },
-        square: { style: { height: px(result), width: px(result) } },
+        height: { style: dimensions.height },
+        minHeight: { style: dimensions.minHeight },
+        maxHeight: { style: dimensions.maxHeight },
+        width: { style: dimensions.width },
+        minWidth: { style: dimensions.minWidth },
+        maxWidth: { style: dimensions.maxWidth },
+        square: { style: dimensions.square },
       };
 
-      return { px: px(result), raw: result, style, ...dimensions };
+      return { px, raw, style, ...dimensions };
     },
   };
-}
-
-function px(number: number) {
-  return `${number}px`;
 }
