@@ -191,6 +191,86 @@ describe("useMutation", () => {
     expect(fetchSpy).toHaveBeenCalledTimes(2);
   });
 
+  test("mutate - finished after reset", async () => {
+    const pending = Promise.withResolvers<Response>();
+    const { result } = renderHook(() => useMutation({ perform: () => pending.promise }));
+    act(() => {
+      result.current.mutate();
+    });
+    act(() => result.current.reset());
+
+    await act(async () => pending.resolve(Response.json({})));
+
+    expect(result.current.state).toEqual(MutationState.idle);
+  });
+
+  test("mutate - finished after reset - newer mutation", async () => {
+    const pending = Promise.withResolvers<Response>();
+    const perform = jest
+      .fn()
+      .mockReturnValueOnce(pending.promise)
+      .mockReturnValue(new Promise(() => {}));
+    const { result } = renderHook(() => useMutation({ perform }));
+    act(() => {
+      result.current.mutate();
+    });
+    act(() => result.current.reset());
+    act(() => {
+      result.current.mutate();
+    });
+    await act(async () => pending.resolve(Response.json({})));
+
+    act(() => {
+      result.current.mutate();
+    });
+
+    expect(perform).toHaveBeenCalledTimes(2);
+    expect(result.current.state).toEqual(MutationState.loading);
+  });
+
+  test("mutate - autoResetDelayMs - newer mutation", async () => {
+    jest.useFakeTimers();
+    const perform = jest
+      .fn()
+      .mockResolvedValueOnce(Response.json({}))
+      .mockReturnValue(new Promise(() => {}));
+    const { result } = renderHook(() => useMutation({ perform, autoResetDelayMs: 50 }));
+    await act(() => result.current.mutate());
+    act(() => {
+      result.current.mutate();
+    });
+
+    act(() => jest.advanceTimersByTime(100));
+
+    expect(result.current.state).toEqual(MutationState.loading);
+  });
+
+  test("mutate - error - onError throws", async () => {
+    const onError = jest.fn().mockRejectedValue(new Error("Failure"));
+    const perform = async () => new Response(null, { status: 500 });
+    const { result } = renderHook(() => useMutation({ perform, onError }));
+
+    await act(async () => {
+      await expect(async () => result.current.mutate()).toThrow("Failure");
+    });
+
+    expect(onError).toHaveBeenCalledTimes(1);
+  });
+
+  test("mutate - error - onSuccess throws", async () => {
+    const onError = jest.fn();
+    const error = new Error("Failure");
+    const onSuccess = jest.fn().mockRejectedValue(error);
+    const { result } = renderHook(() =>
+      useMutation({ perform: async () => Response.json({}), onSuccess, onError }),
+    );
+
+    await act(() => result.current.mutate());
+
+    expect(onError).toHaveBeenCalledWith(error, { form: undefined });
+    expect(result.current.state).toEqual(MutationState.error);
+  });
+
   test("integration - success", async () => {
     using _ = spyOn(global, "fetch").mockResolvedValue(Response.json({}));
     function Testcase() {

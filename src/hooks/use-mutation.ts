@@ -46,37 +46,46 @@ function mutationReducer(
 export function useMutation(options: UseMutationOptions): UseMutationReturnType {
   const [mutation, dispatch] = useReducer(mutationReducer, { state: MutationState.idle, error: null });
   const pending = useRef(false);
+  const token = useRef(0);
 
   const mutate = async (form?: HTMLFormElement) => {
     if (pending.current) return;
 
+    const started = ++token.current;
+
+    // A reset or a newer mutation takes over the state
+    const settle = (action: MutationActionType) => {
+      if (started !== token.current) return;
+
+      pending.current = false;
+      dispatch(action);
+    };
+
     pending.current = true;
     dispatch({ type: "START" });
 
+    let failure: MutationErrorType = null;
+
     try {
       const response = await options.perform();
-      pending.current = false;
 
-      if (!response.ok) {
-        dispatch({ type: "ERROR", error: null });
-        await options.onError?.(null, { form });
-        return;
+      if (response.ok) {
+        settle({ type: "DONE" });
+        await options.onSuccess?.(response, { form });
+
+        if (options.autoResetDelayMs) {
+          setTimeout(() => settle({ type: "RESET" }), options.autoResetDelayMs);
+        }
+
+        return response;
       }
-
-      dispatch({ type: "DONE" });
-      await options.onSuccess?.(response, { form });
-
-      if (options.autoResetDelayMs) {
-        setTimeout(() => dispatch({ type: "RESET" }), options.autoResetDelayMs);
-      }
-
-      return response;
     } catch (error) {
-      pending.current = false;
-      dispatch({ type: "ERROR", error });
-      await options.onError?.(error, { form });
-      return;
+      failure = error;
     }
+
+    settle({ type: "ERROR", error: failure });
+    await options.onError?.(failure, { form });
+    return;
   };
 
   const handleSubmit: React.SubmitEventHandler<HTMLFormElement> = async (event) => {
@@ -94,6 +103,7 @@ export function useMutation(options: UseMutationOptions): UseMutationReturnType 
     mutate,
     handleSubmit,
     reset: () => {
+      token.current++;
       pending.current = false;
       dispatch({ type: "RESET" });
     },
