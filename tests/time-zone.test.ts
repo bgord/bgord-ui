@@ -30,6 +30,14 @@ describe("TimeZone", () => {
     expect(result).toEqual("UTC");
   });
 
+  test("get - request with malformed cookie", () => {
+    const request = { headers: new Headers({ cookie: "time-zone=%" }) };
+
+    const result = TimeZone.get(request);
+
+    expect(result).toEqual("UTC");
+  });
+
   test("get - document cookie", () => {
     document.cookie = "time-zone=America%2FNew_York; path=/";
 

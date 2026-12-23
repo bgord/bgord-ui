@@ -17,9 +17,8 @@ export class TimeZone {
 
     if (!value) return TimeZone.DEFAULT;
 
-    const timeZone = decodeURIComponent(value);
-
     try {
+      const timeZone = decodeURIComponent(value);
       new Intl.DateTimeFormat("en", { timeZone });
       return timeZone;
     } catch {
