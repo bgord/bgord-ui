@@ -25,40 +25,35 @@ type UseFileActionsType = {
   clearFile: VoidFunction;
 };
 
-type UseFileIdle = {
+type UseFileShared = {
   actions: UseFileActionsType;
-  data: null;
   input: UseFileInputType;
+  label: UseFileLabelType;
+  matches: (states: ReadonlyArray<UseFileState>) => boolean;
+};
+
+type UseFileIdle = UseFileShared & {
+  data: null;
   isError: false;
   isIdle: true;
   isSelected: false;
-  label: UseFileLabelType;
-  matches: (states: ReadonlyArray<UseFileState>) => boolean;
   state: UseFileState.idle;
 };
 
-type UseFileSelected = {
-  actions: UseFileActionsType;
+type UseFileSelected = UseFileShared & {
   data: File;
-  input: UseFileInputType;
   isError: false;
   isIdle: false;
   isSelected: true;
-  label: UseFileLabelType;
-  matches: (states: ReadonlyArray<UseFileState>) => boolean;
   preview: ReturnType<typeof URL.createObjectURL> | undefined;
   state: UseFileState.selected;
 };
 
-type UseFileError = {
-  actions: UseFileActionsType;
+type UseFileError = UseFileShared & {
   data: null;
-  input: UseFileInputType;
   isError: true;
   isIdle: false;
   isSelected: false;
-  label: UseFileLabelType;
-  matches: (states: ReadonlyArray<UseFileState>) => boolean;
   state: UseFileState.error;
 };
 
@@ -72,18 +67,11 @@ export function useFile(name: UseFileNameType, config: UseFileConfigType): UseFi
   const [file, setFile] = useState<File | null>(null);
 
   function selectFile(event: React.ChangeEvent<HTMLInputElement>) {
-    const files = event.currentTarget.files;
+    const file = event.currentTarget.files?.[0];
 
-    if (!files?.[0]) return;
+    if (!file) return;
 
-    const file = files[0];
-
-    if (file.size > maxSizeBytes) {
-      setState(UseFileState.error);
-      return;
-    }
-
-    if (!config.mimeTypes.includes(file.type)) {
+    if (file.size > maxSizeBytes || !config.mimeTypes.includes(file.type)) {
       setState(UseFileState.error);
       return;
     }
@@ -115,7 +103,7 @@ export function useFile(name: UseFileNameType, config: UseFileConfigType): UseFi
   }, [file]);
 
   function matches(states: ReadonlyArray<UseFileState>) {
-    return states.some((given) => given === state);
+    return states.includes(state);
   }
 
   const props = {
