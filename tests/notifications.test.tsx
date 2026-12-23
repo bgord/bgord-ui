@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, jest, test } from "bun:test";
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import {
   NotificationProvider,
@@ -129,6 +129,30 @@ describe("Notifications", () => {
 
     expect(result.current.notifications[0]).toMatchObject(negative);
     expect(result.current.notifications[1]).toMatchObject(positive);
+  });
+
+  test("useNotify - before duration", () => {
+    jest.useFakeTimers();
+    const { result } = renderHook(() => ({ notify: useNotify(), notifications: useNotifications() }), {
+      wrapper: wrapper(1000),
+    });
+    act(() => result.current.notify(positive));
+
+    act(() => jest.advanceTimersByTime(999));
+
+    expect(result.current.notifications.length).toEqual(1);
+  });
+
+  test("useNotify - after duration", () => {
+    jest.useFakeTimers();
+    const { result } = renderHook(() => ({ notify: useNotify(), notifications: useNotifications() }), {
+      wrapper: wrapper(1000),
+    });
+    act(() => result.current.notify(positive));
+
+    act(() => jest.advanceTimersByTime(1000));
+
+    expect(result.current.notifications).toEqual([]);
   });
 
   test("useNotify - no context", () => {

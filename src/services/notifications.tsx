@@ -5,8 +5,8 @@ import {
   useCallback,
   useEffect,
   useMemo,
-  useReducer,
   useRef,
+  useState,
 } from "react";
 
 export type NotificationVariantType = "positive" | "negative" | "warning" | "neutral";
@@ -19,64 +19,38 @@ export type NotificationContextValueType = {
   dismissAll: () => void;
 };
 
-type NotificationActionType =
-  | { type: "ADD"; notification: NotificationType }
-  | { type: "DISMISS"; id: NotificationType["id"] }
-  | { type: "DISMISS_ALL" };
-type NotificationStateType = { notifications: Array<NotificationType> };
-
-function notificationReducer(
-  state: NotificationStateType,
-  action: NotificationActionType,
-): NotificationStateType {
-  switch (action.type) {
-    case "ADD":
-      return { notifications: [action.notification, ...state.notifications] };
-    case "DISMISS":
-      return { notifications: state.notifications.filter((notification) => notification.id !== action.id) };
-    case "DISMISS_ALL":
-      return { notifications: [] };
-  }
-}
-
 export const NotificationContext = createContext<NotificationContextValueType | undefined>(undefined);
 
 type NotificationProviderPropsType = PropsWithChildren<{ duration: number }>;
 
 export function NotificationProvider(props: NotificationProviderPropsType) {
-  const [state, dispatch] = useReducer(notificationReducer, { notifications: [] });
+  const [notifications, setNotifications] = useState<Array<NotificationType>>([]);
 
   const timers = useRef<Map<NotificationType["id"], ReturnType<typeof setTimeout>>>(new Map());
+
+  const dismiss = useCallback((id: NotificationType["id"]) => {
+    clearTimeout(timers.current.get(id));
+    timers.current.delete(id);
+    setNotifications((current) => current.filter((notification) => notification.id !== id));
+  }, []);
 
   const notify = useCallback(
     (config: Omit<NotificationType, "id">) => {
       const notification: NotificationType = { id: crypto.randomUUID(), ...config };
 
-      dispatch({ type: "ADD", notification });
-
-      const timer = setTimeout(() => {
-        dispatch({ type: "DISMISS", id: notification.id });
-        timers.current.delete(notification.id);
-      }, props.duration);
-
-      timers.current.set(notification.id, timer);
+      setNotifications((current) => [notification, ...current]);
+      timers.current.set(
+        notification.id,
+        setTimeout(() => dismiss(notification.id), props.duration),
+      );
     },
-    [props.duration],
+    [props.duration, dismiss],
   );
-
-  const dismiss = useCallback((id: NotificationType["id"]) => {
-    const timer = timers.current.get(id);
-    if (timer !== undefined) {
-      clearTimeout(timer);
-      timers.current.delete(id);
-    }
-    dispatch({ type: "DISMISS", id });
-  }, []);
 
   const dismissAll = useCallback(() => {
     timers.current.forEach((timer) => clearTimeout(timer));
     timers.current.clear();
-    dispatch({ type: "DISMISS_ALL" });
+    setNotifications([]);
   }, []);
 
   useEffect(() => {
@@ -87,8 +61,8 @@ export function NotificationProvider(props: NotificationProviderPropsType) {
   }, []);
 
   const value = useMemo(
-    () => ({ notifications: state.notifications, notify, dismiss, dismissAll }),
-    [state.notifications, notify, dismiss, dismissAll],
+    () => ({ notifications, notify, dismiss, dismissAll }),
+    [notifications, notify, dismiss, dismissAll],
   );
 
   return <NotificationContext.Provider value={value}>{props.children}</NotificationContext.Provider>;
