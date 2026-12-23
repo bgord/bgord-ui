@@ -20,7 +20,7 @@ export class SearchParam {
   static oneOf<const Options extends ReadonlyArray<string>>(
     options: Options,
   ): SearchParamParser<Options[number]> {
-    return (value) => (options.includes(value as Options[number]) ? (value as Options[number]) : undefined);
+    return (value) => options.find((option) => option === value);
   }
 
   static matches<T extends string = string>(pattern: RegExp): SearchParamParser<T> {

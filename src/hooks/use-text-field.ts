@@ -33,9 +33,9 @@ export type UseTextFieldReturnType<T extends string = string> = {
 export function useTextField<T extends string = string>(
   config: UseTextFieldConfigType<T>,
 ): UseTextFieldReturnType<T> {
-  const defaultValue = new TextField<T>(config.defaultValue);
+  const defaultValue = new TextField<T>(config.defaultValue).get();
 
-  const [value, setValue] = useState<TextFieldValueType<T>>(defaultValue.get());
+  const [value, setValue] = useState<TextFieldValueType<T>>(defaultValue);
 
   const setCurrentValue = (next: TextFieldValueType<T>) => setValue(new TextField<T>(next).get());
 
@@ -43,26 +43,28 @@ export function useTextField<T extends string = string>(
     setCurrentValue(event.currentTarget.value as T);
 
   useEffect(() => {
-    setCurrentValue(defaultValue.get());
+    setCurrentValue(defaultValue);
   }, [config.defaultValue]);
 
+  const unchanged = TextField.compare(value, defaultValue);
+
   return {
-    defaultValue: defaultValue.get(),
+    defaultValue,
     value,
     set: setCurrentValue,
     handleChange: onChange,
-    clear: () => setCurrentValue(defaultValue.get()),
+    clear: () => setCurrentValue(defaultValue),
     label: { props: { htmlFor: config.name } },
     input: {
       props: {
         id: config.name,
         name: config.name,
-        value: TextField.isEmpty(value) ? "" : String(value),
+        value: value ?? "",
         onChange,
       },
     },
-    changed: !TextField.compare(value, defaultValue.get()),
-    unchanged: TextField.compare(value, defaultValue.get()),
+    changed: !unchanged,
+    unchanged,
     empty: TextField.isEmpty(value),
   };
 }

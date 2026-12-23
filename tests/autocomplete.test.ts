@@ -7,7 +7,7 @@ describe("autocomplete", () => {
       inputMode: "email",
       autoComplete: "email",
       autoCapitalize: "none",
-      spellCheck: "false",
+      spellCheck: false,
     });
     expect(Autocomplete.password.current).toEqual({ autoComplete: "current-password" });
     expect(Autocomplete.password.new).toEqual({ autoComplete: "new-password" });

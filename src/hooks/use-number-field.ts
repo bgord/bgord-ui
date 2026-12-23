@@ -33,22 +33,20 @@ export type UseNumberFieldReturnType<T extends number = number> = {
 export function useNumberField<T extends number = number>(
   config: UseNumberFieldConfigType<T>,
 ): UseNumberFieldReturnType<T> {
-  const defaultValue = new NumberField<T>(config.defaultValue);
+  const defaultValue = new NumberField<T>(config.defaultValue).get();
 
-  const [value, setValue] = useState<NumberFieldValueType<T>>(defaultValue.get());
-  const [dom, setDom] = useState<string>(
-    NumberField.isEmpty(defaultValue.get()) ? "" : String(defaultValue.get()),
-  );
+  const [value, setValue] = useState<NumberFieldValueType<T>>(defaultValue);
+  const [dom, setDom] = useState(String(defaultValue ?? ""));
 
   const setCurrentValue = (next: NumberFieldValueType<T>) => {
     const number = new NumberField<T>(next).get();
 
     setValue(number);
-    setDom(NumberField.isEmpty(number) ? "" : String(number));
+    setDom(String(number ?? ""));
   };
 
   useEffect(() => {
-    setCurrentValue(defaultValue.get());
+    setCurrentValue(defaultValue);
   }, [config.defaultValue]);
 
   const onChange = (event: React.ChangeEvent<NumberFieldElementType>) => {
@@ -64,21 +62,23 @@ export function useNumberField<T extends number = number>(
     const value = element.valueAsNumber;
 
     if (!Number.isFinite(value)) return;
-    if (!event.currentTarget.validity.valid) return;
+    if (!element.validity.valid) return;
 
     setValue(value as T);
   };
 
+  const unchanged = NumberField.compare(value, defaultValue);
+
   return {
-    defaultValue: defaultValue.get(),
+    defaultValue,
     value,
     set: setCurrentValue,
     handleChange: onChange,
-    clear: () => setCurrentValue(defaultValue.get()),
+    clear: () => setCurrentValue(defaultValue),
     label: { props: { htmlFor: config.name } },
     input: { props: { id: config.name, name: config.name, value: dom, onChange } },
-    changed: !NumberField.compare(value, defaultValue.get()),
-    unchanged: NumberField.compare(value, defaultValue.get()),
+    changed: !unchanged,
+    unchanged,
     empty: NumberField.isEmpty(value),
   };
 }

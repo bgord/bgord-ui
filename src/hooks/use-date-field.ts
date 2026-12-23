@@ -35,22 +35,20 @@ export type UseDateFieldReturnType<T extends string = string> = {
 export function useDateField<T extends string = string>(
   config: UseDateFieldConfigType<T>,
 ): UseDateFieldReturnType<T> {
-  const defaultValue = new DateField<T>(config.defaultValue);
+  const defaultValue = new DateField<T>(config.defaultValue).get();
 
-  const [value, setValue] = useState<DateFieldValueType<T>>(defaultValue.get());
-  const [dom, setDom] = useState<string>(
-    DateField.isEmpty(defaultValue.get()) ? "" : String(defaultValue.get()),
-  );
+  const [value, setValue] = useState<DateFieldValueType<T>>(defaultValue);
+  const [dom, setDom] = useState<string>(defaultValue ?? "");
 
   const setCurrentValue = (next: DateFieldValueType<T>) => {
     const date = new DateField<T>(next).get();
 
     setValue(date);
-    setDom(DateField.isEmpty(date) ? "" : String(date));
+    setDom(date ?? "");
   };
 
   useEffect(() => {
-    setCurrentValue(defaultValue.get());
+    setCurrentValue(defaultValue);
   }, [config.defaultValue]);
 
   const onChange = (event: React.ChangeEvent<DateFieldElementType>) => {
@@ -67,16 +65,18 @@ export function useDateField<T extends string = string>(
     setValue(value as T);
   };
 
+  const unchanged = DateField.compare(value, defaultValue);
+
   return {
-    defaultValue: defaultValue.get(),
+    defaultValue,
     value,
     set: setCurrentValue,
     handleChange: onChange,
-    clear: () => setCurrentValue(defaultValue.get()),
+    clear: () => setCurrentValue(defaultValue),
     label: { props: { htmlFor: config.name } },
     input: { props: { id: config.name, name: config.name, value: dom, onChange } },
-    changed: !DateField.compare(value, defaultValue.get()),
-    unchanged: DateField.compare(value, defaultValue.get()),
+    changed: !unchanged,
+    unchanged,
     empty: DateField.isEmpty(value),
   };
 }

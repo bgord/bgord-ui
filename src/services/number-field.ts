@@ -5,7 +5,7 @@ export class NumberField<T extends number = number> {
   // because HTML elements accept it as an empty value.
   static readonly EMPTY = undefined;
 
-  private readonly value: NumberFieldValueType<T> = NumberField.EMPTY;
+  private readonly value: NumberFieldValueType<T>;
 
   constructor(value: NumberFieldValueType<T>) {
     this.value = NumberField.isEmpty(value) ? NumberField.EMPTY : value;
@@ -24,7 +24,6 @@ export class NumberField<T extends number = number> {
   }
 
   static compare<V extends number>(one: NumberFieldValueType<V>, another: NumberFieldValueType<V>): boolean {
-    if (NumberField.isEmpty(one) && NumberField.isEmpty(another)) return true;
-    return one === another;
+    return new NumberField(one).get() === new NumberField(another).get();
   }
 }

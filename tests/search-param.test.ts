@@ -1,6 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { SearchParam } from "../src/services/search-param";
 
+const form = SearchParam.form({ status: SearchParam.oneOf(["a", "b"]), query: SearchParam.text() });
+const allOrDigits = SearchParam.or(SearchParam.oneOf(["all"]), SearchParam.matches(/^\d+$/));
+
 describe("SearchParam", () => {
   test("text - valid", () => {
     expect(SearchParam.text()("abc")).toEqual("abc");
@@ -51,46 +54,34 @@ describe("SearchParam", () => {
   });
 
   test("or - first", () => {
-    expect(SearchParam.or(SearchParam.oneOf(["all"]), SearchParam.matches(/^\d+$/))("all")).toEqual("all");
+    expect(allOrDigits("all")).toEqual("all");
   });
 
   test("or - second", () => {
-    expect(SearchParam.or(SearchParam.oneOf(["all"]), SearchParam.matches(/^\d+$/))("123")).toEqual("123");
+    expect(allOrDigits("123")).toEqual("123");
   });
 
   test("or - none", () => {
-    expect(SearchParam.or(SearchParam.oneOf(["all"]), SearchParam.matches(/^\d+$/))("abc")).toEqual(
-      undefined,
-    );
+    expect(allOrDigits("abc")).toEqual(undefined);
   });
 
   test("form - default", () => {
-    const form = SearchParam.form({ status: SearchParam.oneOf(["a", "b"]), query: SearchParam.text() });
-
     expect(form.default).toEqual({ status: undefined, query: undefined });
   });
 
   test("form - validate", () => {
-    const form = SearchParam.form({ status: SearchParam.oneOf(["a", "b"]), query: SearchParam.text() });
-
     expect(form.validate({ status: "a", query: "abc", other: "x" })).toEqual({ status: "a", query: "abc" });
   });
 
   test("form - validate - invalid", () => {
-    const form = SearchParam.form({ status: SearchParam.oneOf(["a", "b"]), query: SearchParam.text() });
-
     expect(form.validate({ status: "c", query: 1 })).toEqual({ status: undefined, query: undefined });
   });
 
   test("form - isDefault - true", () => {
-    const form = SearchParam.form({ status: SearchParam.oneOf(["a", "b"]), query: SearchParam.text() });
-
     expect(form.isDefault({ status: undefined, query: undefined })).toEqual(true);
   });
 
   test("form - isDefault - false", () => {
-    const form = SearchParam.form({ status: SearchParam.oneOf(["a", "b"]), query: SearchParam.text() });
-
     expect(form.isDefault({ status: undefined, query: "abc" })).toEqual(false);
   });
 });

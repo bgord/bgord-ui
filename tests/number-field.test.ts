@@ -5,7 +5,7 @@ describe("NumberField", () => {
   test("create - empty value", () => {
     const result = new NumberField(NumberField.EMPTY);
 
-    expect(result.get()).toEqual(NumberField.EMPTY);
+    expect(result.get()).toEqual(undefined);
     expect(result.isEmpty()).toEqual(true);
   });
 
@@ -19,14 +19,7 @@ describe("NumberField", () => {
   test("create - NaN", () => {
     const result = new NumberField(Number.NaN);
 
-    expect(result.get()).toEqual(NumberField.EMPTY);
-    expect(result.isEmpty()).toEqual(true);
-  });
-
-  test("create - undefined", () => {
-    const result = new NumberField(undefined);
-
-    expect(result.get()).toEqual(NumberField.EMPTY);
+    expect(result.get()).toEqual(undefined);
     expect(result.isEmpty()).toEqual(true);
   });
 

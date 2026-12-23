@@ -5,7 +5,7 @@ export class TextField<T extends string = string> {
   // because HTML elements accept it as an empty value.
   static readonly EMPTY = undefined;
 
-  private readonly value: TextFieldValueType<T> = TextField.EMPTY;
+  private readonly value: TextFieldValueType<T>;
 
   constructor(value: TextFieldValueType<T>) {
     this.value = TextField.isEmpty(value) ? TextField.EMPTY : value;
@@ -24,7 +24,6 @@ export class TextField<T extends string = string> {
   }
 
   static compare<V extends string>(one: TextFieldValueType<V>, another: TextFieldValueType<V>): boolean {
-    if (TextField.isEmpty(one) && TextField.isEmpty(another)) return true;
-    return one === another;
+    return new TextField(one).get() === new TextField(another).get();
   }
 }

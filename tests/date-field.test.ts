@@ -5,21 +5,14 @@ describe("DateField", () => {
   test("create - empty value", () => {
     const result = new DateField(DateField.EMPTY);
 
-    expect(result.get()).toEqual(DateField.EMPTY);
-    expect(result.isEmpty()).toEqual(true);
-  });
-
-  test("create - undefined", () => {
-    const result = new DateField(undefined);
-
-    expect(result.get()).toEqual(DateField.EMPTY);
+    expect(result.get()).toEqual(undefined);
     expect(result.isEmpty()).toEqual(true);
   });
 
   test("create - empty string", () => {
     const result = new DateField("");
 
-    expect(result.get()).toEqual(DateField.EMPTY);
+    expect(result.get()).toEqual(undefined);
     expect(result.isEmpty()).toEqual(true);
   });
 

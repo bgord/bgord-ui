@@ -3,7 +3,7 @@ export type DateFieldValueType<T extends string = string> = T | undefined;
 export class DateField<T extends string = string> {
   static readonly EMPTY = undefined;
 
-  private readonly value: DateFieldValueType<T> = DateField.EMPTY;
+  private readonly value: DateFieldValueType<T>;
 
   constructor(value: DateFieldValueType<T>) {
     this.value = DateField.isEmpty(value) ? DateField.EMPTY : value;
@@ -22,7 +22,6 @@ export class DateField<T extends string = string> {
   }
 
   static compare<V extends string>(one: DateFieldValueType<V>, another: DateFieldValueType<V>): boolean {
-    if (DateField.isEmpty(one) && DateField.isEmpty(another)) return true;
-    return one === another;
+    return new DateField(one).get() === new DateField(another).get();
   }
 }

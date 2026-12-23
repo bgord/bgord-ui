@@ -5,21 +5,14 @@ describe("TextField", () => {
   test("create - empty value", () => {
     const result = new TextField(TextField.EMPTY);
 
-    expect(result.get()).toEqual(TextField.EMPTY);
-    expect(result.isEmpty()).toEqual(true);
-  });
-
-  test("create - undefined", () => {
-    const result = new TextField(undefined);
-
-    expect(result.get()).toEqual(TextField.EMPTY);
+    expect(result.get()).toEqual(undefined);
     expect(result.isEmpty()).toEqual(true);
   });
 
   test("create - empty string", () => {
     const result = new TextField("");
 
-    expect(result.get()).toEqual(TextField.EMPTY);
+    expect(result.get()).toEqual(undefined);
     expect(result.isEmpty()).toEqual(true);
   });
 
