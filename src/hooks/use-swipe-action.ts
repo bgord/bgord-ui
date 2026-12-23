@@ -25,7 +25,8 @@ type SwipeActionEvent =
   | { type: "press"; x: number; y: number }
   | { type: "move"; x: number; y: number; threshold: number }
   | { type: "release" }
-  | { type: "cancel" };
+  | { type: "cancel" }
+  | { type: "settle" };
 
 export type UseSwipeActionConfig = {
   onSwipe: (direction: SwipeActionDirection) => Promise<unknown>;
@@ -84,7 +85,7 @@ function transition(state: SwipeActionState, event: SwipeActionEvent): SwipeActi
       }
     case SwipeActionStateKind.committed:
       switch (event.type) {
-        case "cancel":
+        case "settle":
           return { kind: SwipeActionStateKind.idle, offset: 0 };
         default:
           return state;
@@ -126,8 +127,8 @@ export function useSwipeAction(config: UseSwipeActionConfig): UseSwipeActionRetu
         if (state.kind !== SwipeActionStateKind.armed || !direction) return;
 
         await config.onSwipe(direction).then(
-          (result) => result || send({ type: "cancel" }),
-          () => send({ type: "cancel" }),
+          (result) => result || send({ type: "settle" }),
+          () => send({ type: "settle" }),
         );
       },
       onPointerCancel() {

@@ -287,6 +287,7 @@ describe("useSwipeAction", () => {
 
     fireEvent.pointerDown(row, { ...touch, clientX: 100 });
     fireEvent.pointerMove(row, { ...touch, clientX: 150 });
+    fireEvent.pointerCancel(row, touch);
 
     expect(row.dataset["kind"]).toEqual("committed");
     expect(row.style.translate).toEqual("100%");
