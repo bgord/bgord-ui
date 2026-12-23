@@ -84,6 +84,16 @@ describe("Translations", () => {
     expect(result.current("missing", { name: "$& $$" })).toEqual("Hello, $& $$!");
   });
 
+  test("useTranslations - variable value is not parsed", () => {
+    const { result } = renderHook(() => useTranslations(), {
+      wrapper: ({ children }) => wrapper({ children, value }),
+    });
+
+    expect(result.current("welcome", { name: "{{count}}", count: 5 })).toEqual(
+      "Hello, {{count}}! You have 5 messages.",
+    );
+  });
+
   test("useTranslations - numeric variable", () => {
     const { result } = renderHook(() => useTranslations(), {
       wrapper: ({ children }) => wrapper({ children, value }),
