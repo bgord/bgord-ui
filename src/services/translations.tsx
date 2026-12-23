@@ -35,6 +35,8 @@ export const TranslationsContext = createContext<TranslationsContextValueType>({
 const TranslationPlaceholder = /\{\{(\w+)\}\}/g;
 // {{count|one=article|other=articles}} - captures the name and everything after the first pipe
 const TranslationPluralBlock = /\{\{(\w+)\|([^{}]*)\}\}/g;
+// one=article - splits on the first equals sign only
+const TranslationPluralForm = /=(.*)/s;
 
 export function useTranslations(): TranslateType {
   const value = use(TranslationsContext);
@@ -61,7 +63,9 @@ export function useTranslations(): TranslateType {
           if (variable === undefined) return block;
 
           const category = plurals.select(Number(variable));
-          const candidates = new Map(forms.split("|").map((form) => form.split("=") as [string, string]));
+          const candidates = new Map(
+            forms.split("|").map((form) => form.split(TranslationPluralForm) as [string, string]),
+          );
           const form = candidates.get(category) ?? candidates.get("other");
 
           if (form === undefined) {

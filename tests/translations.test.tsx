@@ -24,6 +24,7 @@ const plurals = {
     translations: {
       articles: "{{count}} {{count|one=article|other=articles}}",
       named: "{{name}}: {{count}} {{count|one=article|other=articles}}",
+      equation: "{{count|one=x=1|other=x=y=2}}",
     },
     language: "en",
     supportedLanguages: { en: "en", pl: "pl" },
@@ -130,6 +131,15 @@ describe("Translations", () => {
     expect(result.current("articles", { count: 5 })).toEqual("5 artykułów");
     expect(result.current("articles", { count: 22 })).toEqual("22 artykuły");
     expect(result.current("articles", { count: 1.5 })).toEqual("1.5 artykułu");
+  });
+
+  test("useTranslations - plural - equals sign in form", () => {
+    const { result } = renderHook(() => useTranslations(), {
+      wrapper: ({ children }) => wrapper({ children, value: plurals.en }),
+    });
+
+    expect(result.current("equation", { count: 1 })).toEqual("x=1");
+    expect(result.current("equation", { count: 2 })).toEqual("x=y=2");
   });
 
   test("useTranslations - plural - string variable", () => {
