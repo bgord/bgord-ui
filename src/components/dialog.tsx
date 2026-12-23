@@ -18,7 +18,9 @@ export function Dialog(props: DialogPropsType) {
       return;
     }
 
-    ref.current?.close();
+    if (!ref.current?.open) return;
+
+    ref.current.close();
     if (window.matchMedia("(pointer: coarse)").matches)
       (document.activeElement as HTMLElement | null)?.blur();
   }, [dialog.on]);

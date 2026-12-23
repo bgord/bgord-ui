@@ -3,8 +3,12 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { Dialog } from "../src/components/dialog";
 import { useToggle } from "../src/hooks";
 
-function Testcase(props: { locked?: boolean; onCancel?: React.ReactEventHandler<HTMLDialogElement> }) {
-  const toggle = useToggle({ name: "demo", defaultValue: true });
+function Testcase(props: {
+  defaultValue?: boolean;
+  locked?: boolean;
+  onCancel?: React.ReactEventHandler<HTMLDialogElement>;
+}) {
+  const toggle = useToggle({ name: "demo", defaultValue: props.defaultValue ?? true });
 
   return (
     <>
@@ -46,6 +50,16 @@ describe("Dialog", () => {
     fireEvent.click(screen.getByText("Close"));
 
     expect(document.activeElement).toBe(document.body);
+  });
+
+  test("closed by default - coarse pointer", () => {
+    using _ = spyOn(window, "matchMedia").mockReturnValue({ matches: true } as MediaQueryList);
+    render(<input data-testid="field" />);
+    screen.getByTestId("field").focus();
+
+    render(<Testcase defaultValue={false} />);
+
+    expect(document.activeElement).toBe(screen.getByTestId("field"));
   });
 
   test("close - fine pointer", () => {
