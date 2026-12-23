@@ -1,5 +1,4 @@
-import { useCallback, useRef } from "react";
-import { useToggle } from "./use-toggle";
+import { useCallback, useState } from "react";
 
 type UseHoverConfigType = { enabled?: boolean };
 
@@ -12,34 +11,23 @@ export function useHover<T extends HTMLElement = HTMLElement>(
   config?: UseHoverConfigType,
 ): UseHoverReturnType<T> {
   const enabled = config?.enabled ?? true;
-  const toggle = useToggle({ name: "_internal" });
+  const [hovering, setHovering] = useState(false);
 
-  const element = useRef<T | null>(null);
+  const ref = useCallback((node: T | null) => {
+    if (!node) return;
 
-  const enterEvent =
-    typeof window !== "undefined" && "PointerEvent" in window ? "pointerenter" : "mouseenter";
+    const pointer = "PointerEvent" in window ? "pointer" : "mouse";
+    const enter = () => setHovering(true);
+    const leave = () => setHovering(false);
 
-  const leaveEvent =
-    typeof window !== "undefined" && "PointerEvent" in window ? "pointerleave" : "mouseleave";
+    node.addEventListener(`${pointer}enter`, enter);
+    node.addEventListener(`${pointer}leave`, leave);
 
-  const ref = useCallback(
-    (node: T | null) => {
-      const previous = element.current;
+    return () => {
+      node.removeEventListener(`${pointer}enter`, enter);
+      node.removeEventListener(`${pointer}leave`, leave);
+    };
+  }, []);
 
-      if (previous) {
-        previous.removeEventListener(enterEvent, toggle.enable);
-        previous.removeEventListener(leaveEvent, toggle.disable);
-      }
-
-      element.current = node;
-
-      if (node && enabled) {
-        node.addEventListener(enterEvent, toggle.enable);
-        node.addEventListener(leaveEvent, toggle.disable);
-      }
-    },
-    [enterEvent, leaveEvent, enabled, toggle.enable, toggle.disable],
-  );
-
-  return { attach: { ref }, hovering: toggle.on && enabled };
+  return { attach: { ref }, hovering: hovering && enabled };
 }

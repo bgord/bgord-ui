@@ -58,6 +58,18 @@ describe("useHover", () => {
     expect(result.textContent).toEqual("true");
   });
 
+  test("enabled change - left while disabled", () => {
+    const { rerender } = render(<TestComponent enabled={true} />);
+    const result = screen.getByTestId("hoverable");
+    fireEvent.pointerEnter(result);
+    rerender(<TestComponent enabled={false} />);
+    fireEvent.pointerLeave(result);
+
+    rerender(<TestComponent enabled={true} />);
+
+    expect(result.textContent).toEqual("false");
+  });
+
   test("unmount", () => {
     const { unmount } = render(<TestComponent />);
     using removeEventListener = spyOn(screen.getByTestId("hoverable"), "removeEventListener");
