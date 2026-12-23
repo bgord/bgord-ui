@@ -24,7 +24,6 @@ export function useShortcuts(config: UseShortcutsConfigType, options?: UseShortc
       ]),
     );
 
-    const unsubscribe = tinykeys(window, bindings);
-    return () => unsubscribe();
+    return tinykeys(window, bindings);
   }, [keys]);
 }

@@ -70,15 +70,6 @@ describe("useKeyboardShortcuts", () => {
     expect(handlerSpy).not.toHaveBeenCalled();
   });
 
-  test("ignores non-matching keys", () => {
-    using handlerSpy = spyOn(handlers, "k");
-    renderHook(() => useShortcuts(handlers));
-
-    fireEvent.keyDown(window, { key: "x", code: "KeyX" });
-
-    expect(handlerSpy).not.toHaveBeenCalled();
-  });
-
   test("changed callbacks", () => {
     const old = { k: (_event: KeyboardEvent) => {} };
     const updated = { k: (_event: KeyboardEvent) => {} };

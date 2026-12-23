@@ -1,5 +1,5 @@
 import { describe, expect, jest, test } from "bun:test";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { useMetaEnterSubmit } from "../src/hooks/use-meta-enter-submit";
 
 function TestComponent(props: React.JSX.IntrinsicElements["form"]) {
@@ -85,16 +85,11 @@ describe("useMetaEnterSubmit", () => {
   });
 
   test("onKeyDown handler keeps the identity", () => {
-    const handlers: Array<React.EventHandler<any>> = [];
-    function TestComponent() {
-      const props = useMetaEnterSubmit();
-      handlers.push(props.onKeyDown);
-      return <textarea {...props} data-testid="textarea" />;
-    }
-    const { rerender } = render(<TestComponent />);
+    const { result, rerender } = renderHook(() => useMetaEnterSubmit());
+    const { onKeyDown } = result.current;
 
-    rerender(<TestComponent />);
+    rerender();
 
-    expect(handlers[0]).toEqual(handlers[1]);
+    expect(result.current.onKeyDown).toBe(onKeyDown);
   });
 });
