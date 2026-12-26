@@ -2,13 +2,7 @@ import { useEffect, useState } from "react";
 
 type UseFileNameType = string;
 
-declare const FileConstraints: unique symbol;
-
-export type UseFileConfigType = {
-  readonly mimeTypes: ReadonlyArray<string>;
-  readonly maxSizeBytes: number;
-  readonly [FileConstraints]: true;
-};
+export type UseFileConfigType = { mimeTypes: ReadonlyArray<string>; maxSizeBytes?: number };
 
 export enum UseFileState {
   idle = "idle",
@@ -66,6 +60,8 @@ type UseFileError = UseFileShared & {
 export type UseFileReturnType = UseFileIdle | UseFileSelected | UseFileError;
 
 export function useFile(name: UseFileNameType, config: UseFileConfigType): UseFileReturnType {
+  const maxSizeBytes = config.maxSizeBytes ?? Number.POSITIVE_INFINITY;
+
   const [key, setKey] = useState(0);
   const [state, setState] = useState<UseFileState>(UseFileState.idle);
   const [file, setFile] = useState<File | null>(null);
@@ -75,7 +71,7 @@ export function useFile(name: UseFileNameType, config: UseFileConfigType): UseFi
 
     if (!file) return;
 
-    if (file.size > config.maxSizeBytes || !config.mimeTypes.includes(file.type)) {
+    if (file.size > maxSizeBytes || !config.mimeTypes.includes(file.type)) {
       setState(UseFileState.error);
       return;
     }

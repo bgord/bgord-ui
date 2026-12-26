@@ -1,11 +1,9 @@
 import { describe, expect, spyOn, test } from "bun:test";
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { UseFileState, useFile } from "../src/hooks/use-file";
-import { Form } from "../src/services/form";
 import * as mocks from "./mocks";
 
-const maxSize = { toBytes: () => 1 };
-const config = Form.file({ maxSize, MimeRegistry: { entries: [{ mime: "image/png" }] } });
+const mimeTypes = ["image/png"];
 
 const png = new File(["x"], "avatar.png", { type: "image/png" });
 const jpeg = new File(["x"], "avatar.png", { type: "image/jpeg" });
@@ -13,7 +11,7 @@ const bigPng = new File(["xx"], "avatar.png", { type: "image/png" });
 
 describe("useFile", () => {
   test("idle", () => {
-    const hook = renderHook(() => useFile("file", config));
+    const hook = renderHook(() => useFile("file", { mimeTypes }));
     const result = hook.result.current;
 
     expect(result.state).toEqual(UseFileState.idle);
@@ -23,7 +21,7 @@ describe("useFile", () => {
     expect(result.data).toEqual(null);
     expect(result.label).toEqual({ props: { htmlFor: "file" } });
     expect(result.input).toEqual({
-      props: { id: "file", name: "file", multiple: false, accept: "image/png" },
+      props: { id: "file", name: "file", multiple: false, accept: mimeTypes[0] },
       key: 0,
     });
     expect(result.matches([UseFileState.idle])).toEqual(true);
@@ -32,8 +30,7 @@ describe("useFile", () => {
   });
 
   test("idle - accept - many mime types", () => {
-    const MimeRegistry = { entries: [{ mime: "image/png" }, { mime: "image/jpeg" }] };
-    const { result } = renderHook(() => useFile("file", Form.file({ maxSize, MimeRegistry })));
+    const { result } = renderHook(() => useFile("file", { mimeTypes: ["image/png", "image/jpeg"] }));
 
     expect(result.current.input.props.accept).toEqual("image/png,image/jpeg");
   });
@@ -42,7 +39,7 @@ describe("useFile", () => {
     using spies = new DisposableStack();
     spies.use(spyOn(URL, "createObjectURL").mockReturnValue("blob:preview"));
     spies.use(spyOn(URL, "revokeObjectURL"));
-    const { result } = renderHook(() => useFile("file", config));
+    const { result } = renderHook(() => useFile("file", { mimeTypes }));
     let selected: File | undefined;
 
     act(() => {
@@ -53,7 +50,7 @@ describe("useFile", () => {
   });
 
   test("idle - no file in the list", () => {
-    const { result } = renderHook(() => useFile("file", config));
+    const { result } = renderHook(() => useFile("file", { mimeTypes }));
 
     act(() => result.current.actions.selectFile(mocks.fileChangeEvent([])));
 
@@ -65,7 +62,7 @@ describe("useFile", () => {
     using spies = new DisposableStack();
     spies.use(spyOn(URL, "createObjectURL").mockReturnValue("blob:preview"));
     spies.use(spyOn(URL, "revokeObjectURL"));
-    const { result } = renderHook(() => useFile("file", config));
+    const { result } = renderHook(() => useFile("file", { maxSizeBytes: 1, mimeTypes }));
 
     act(() => result.current.actions.selectFile(mocks.fileChangeEvent([png])));
 
@@ -77,25 +74,11 @@ describe("useFile", () => {
     expect(result.current.isSelected && result.current.preview).toEqual("blob:preview");
   });
 
-  test("selected - below the size limit", () => {
-    using spies = new DisposableStack();
-    spies.use(spyOn(URL, "createObjectURL").mockReturnValue("blob:preview"));
-    spies.use(spyOn(URL, "revokeObjectURL"));
-    const MimeRegistry = { entries: [{ mime: "image/png" }] };
-    const { result } = renderHook(() =>
-      useFile("file", Form.file({ maxSize: { toBytes: () => 2 }, MimeRegistry })),
-    );
-
-    act(() => result.current.actions.selectFile(mocks.fileChangeEvent([png])));
-
-    expect(result.current.state).toEqual(UseFileState.selected);
-  });
-
   test("clearFile", () => {
     using spies = new DisposableStack();
     spies.use(spyOn(URL, "createObjectURL").mockReturnValue("blob:preview"));
     spies.use(spyOn(URL, "revokeObjectURL"));
-    const { result } = renderHook(() => useFile("file", config));
+    const { result } = renderHook(() => useFile("file", { mimeTypes }));
     act(() => result.current.actions.selectFile(mocks.fileChangeEvent([png])));
 
     act(() => result.current.actions.clearFile());
@@ -116,7 +99,7 @@ describe("useFile", () => {
     spies.use(spyOn(URL, "revokeObjectURL"));
     const previews: Array<string | undefined> = [];
     const { result } = renderHook(() => {
-      const file = useFile("file", config);
+      const file = useFile("file", { mimeTypes });
       if (file.isSelected) previews.push(file.preview);
       return file;
     });
@@ -132,7 +115,7 @@ describe("useFile", () => {
     using spies = new DisposableStack();
     spies.use(spyOn(URL, "createObjectURL").mockReturnValue("blob:preview"));
     const revokeObjectURL = spies.use(spyOn(URL, "revokeObjectURL"));
-    const { result } = renderHook(() => useFile("file", config));
+    const { result } = renderHook(() => useFile("file", { mimeTypes }));
     act(() => result.current.actions.selectFile(mocks.fileChangeEvent([png])));
 
     act(() => result.current.actions.clearFile());
@@ -144,7 +127,7 @@ describe("useFile", () => {
     using spies = new DisposableStack();
     spies.use(spyOn(URL, "createObjectURL").mockReturnValue("blob:preview"));
     const revokeObjectURL = spies.use(spyOn(URL, "revokeObjectURL"));
-    const { result, unmount } = renderHook(() => useFile("file", config));
+    const { result, unmount } = renderHook(() => useFile("file", { mimeTypes }));
     act(() => result.current.actions.selectFile(mocks.fileChangeEvent([png])));
 
     unmount();
@@ -153,7 +136,7 @@ describe("useFile", () => {
   });
 
   test("error - too big", () => {
-    const { result } = renderHook(() => useFile("file", config));
+    const { result } = renderHook(() => useFile("file", { maxSizeBytes: 1, mimeTypes }));
 
     act(() => result.current.actions.selectFile(mocks.fileChangeEvent([bigPng])));
 
@@ -165,7 +148,7 @@ describe("useFile", () => {
   });
 
   test("error - invalid mime", () => {
-    const { result } = renderHook(() => useFile("file", config));
+    const { result } = renderHook(() => useFile("file", { maxSizeBytes: 1, mimeTypes }));
 
     act(() => result.current.actions.selectFile(mocks.fileChangeEvent([jpeg])));
 
@@ -178,7 +161,7 @@ describe("useFile", () => {
 
   test("integration", async () => {
     function Testcase() {
-      const file = useFile("file", config);
+      const file = useFile("file", { mimeTypes });
 
       return (
         <div>
