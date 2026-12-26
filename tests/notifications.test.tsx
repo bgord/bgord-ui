@@ -1,12 +1,6 @@
 import { describe, expect, jest, test } from "bun:test";
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
-import {
-  NotificationProvider,
-  useDismiss,
-  useDismissAll,
-  useNotifications,
-  useNotify,
-} from "../src/services/notifications";
+import { NotificationProvider, useDismiss, useNotifications, useNotify } from "../src/services/notifications";
 
 const wrapper =
   (duration = 5000) =>
@@ -16,7 +10,6 @@ const wrapper =
 
 const positive = { message: "Saved successfully.", variant: "positive" } as const;
 const negative = { message: "Something went wrong.", variant: "negative" } as const;
-const warning = { message: "Proceed with caution.", variant: "warning" } as const;
 
 describe("Notifications", () => {
   test("useNotifications - initial", () => {
@@ -80,40 +73,6 @@ describe("Notifications", () => {
   test("useDismiss - no context", () => {
     expect(() => renderHook(() => useDismiss())).toThrow(
       "useDismiss must be used within the NotificationContext",
-    );
-  });
-
-  test("useDismissAll - happy path", () => {
-    const { result } = renderHook(
-      () => ({ notify: useNotify(), dismissAll: useDismissAll(), notifications: useNotifications() }),
-      { wrapper: wrapper() },
-    );
-
-    act(() => {
-      result.current.notify(positive);
-      result.current.notify(negative);
-      result.current.notify(warning);
-    });
-
-    act(() => result.current.dismissAll());
-
-    expect(result.current.notifications.length).toEqual(0);
-  });
-
-  test("useDismissAll - empty list", () => {
-    const { result } = renderHook(
-      () => ({ dismissAll: useDismissAll(), notifications: useNotifications() }),
-      { wrapper: wrapper() },
-    );
-
-    act(() => result.current.dismissAll());
-
-    expect(result.current.notifications.length).toEqual(0);
-  });
-
-  test("useDismissAll - no context", () => {
-    expect(() => renderHook(() => useDismissAll())).toThrow(
-      "useDismissAll must be used within the NotificationContext",
     );
   });
 

@@ -16,7 +16,6 @@ export type NotificationContextValueType = {
   notifications: Array<NotificationType>;
   notify: (config: Omit<NotificationType, "id">) => void;
   dismiss: (id: NotificationType["id"]) => void;
-  dismissAll: () => void;
 };
 
 export const NotificationContext = createContext<NotificationContextValueType | undefined>(undefined);
@@ -47,12 +46,6 @@ export function NotificationProvider(props: NotificationProviderPropsType) {
     [props.duration, dismiss],
   );
 
-  const dismissAll = useCallback(() => {
-    timers.current.forEach((timer) => clearTimeout(timer));
-    timers.current.clear();
-    setNotifications([]);
-  }, []);
-
   useEffect(() => {
     return () => {
       timers.current.forEach((timer) => clearTimeout(timer));
@@ -60,10 +53,7 @@ export function NotificationProvider(props: NotificationProviderPropsType) {
     };
   }, []);
 
-  const value = useMemo(
-    () => ({ notifications, notify, dismiss, dismissAll }),
-    [notifications, notify, dismiss, dismissAll],
-  );
+  const value = useMemo(() => ({ notifications, notify, dismiss }), [notifications, notify, dismiss]);
 
   return <NotificationContext.Provider value={value}>{props.children}</NotificationContext.Provider>;
 }
@@ -87,11 +77,4 @@ export function useDismiss(): NotificationContextValueType["dismiss"] {
 
   if (value === undefined) throw new Error("useDismiss must be used within the NotificationContext");
   return value.dismiss;
-}
-
-export function useDismissAll(): NotificationContextValueType["dismissAll"] {
-  const value = use(NotificationContext);
-
-  if (value === undefined) throw new Error("useDismissAll must be used within the NotificationContext");
-  return value.dismissAll;
 }
