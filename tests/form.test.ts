@@ -64,6 +64,16 @@ describe("Form", () => {
     expect(new RegExp(`^(?:${pattern})$`, "v").test("a\\b (c)?")).toEqual(true);
   });
 
+  test("file", () => {
+    const maxSize = { toBytes: () => 1024 };
+    const MimeRegistry = { entries: [{ mime: "image/png" }, { mime: "image/jpeg" }] };
+
+    expect<object>(Form.file({ maxSize, MimeRegistry })).toEqual({
+      maxSizeBytes: 1024,
+      mimeTypes: ["image/png", "image/jpeg"],
+    });
+  });
+
   test("date - today", () => {
     setSystemTime(now);
 

@@ -1,3 +1,4 @@
+import type { UseFileConfigType } from "../hooks/use-file";
 import { CalendarDay } from "./calendar-day";
 
 type PatternTextConfigType = {
@@ -9,6 +10,11 @@ type PatternTextConfigType = {
 type PatternExactConfigType = {
   text: string;
   required?: React.JSX.IntrinsicElements["input"]["required"];
+};
+
+type FileConfigType = {
+  maxSize: { toBytes(): number };
+  MimeRegistry: { entries: ReadonlyArray<{ mime: { toString(): string } }> };
 };
 
 const dates = {
@@ -33,6 +39,16 @@ export class Form {
     const required = config.required ?? true;
 
     return { pattern: config.text.replaceAll(/[\\^$.*+?()[\]{}|]/g, "\\$&"), required };
+  }
+
+  /** Call it from a Bun macro, otherwise server value objects end up in the web bundle. */
+  static file(config: FileConfigType): UseFileConfigType {
+    const constraints: Pick<UseFileConfigType, "maxSizeBytes" | "mimeTypes"> = {
+      maxSizeBytes: config.maxSize.toBytes(),
+      mimeTypes: config.MimeRegistry.entries.map((entry) => entry.mime.toString()),
+    };
+
+    return constraints as UseFileConfigType;
   }
 
   static date = { ...dates, min: dates, max: dates };
