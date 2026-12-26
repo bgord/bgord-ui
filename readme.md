@@ -35,7 +35,6 @@ src/
 │   ├── use-date-time.ts
 │   ├── use-exit-action.ts
 │   ├── use-file.ts
-│   ├── use-focus-shortcut.ts
 │   ├── use-hydrated.ts
 │   ├── use-load-more.ts
 │   ├── use-meta-enter-submit.ts
