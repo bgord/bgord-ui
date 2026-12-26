@@ -5,7 +5,6 @@ export * from "./use-date-time";
 export * from "./use-exit-action";
 export * from "./use-file";
 export * from "./use-focus-shortcut";
-export * from "./use-hover";
 export * from "./use-hydrated";
 export * from "./use-load-more";
 export * from "./use-meta-enter-submit";

@@ -36,7 +36,6 @@ src/
 │   ├── use-exit-action.ts
 │   ├── use-file.ts
 │   ├── use-focus-shortcut.ts
-│   ├── use-hover.ts
 │   ├── use-hydrated.ts
 │   ├── use-load-more.ts
 │   ├── use-meta-enter-submit.ts
