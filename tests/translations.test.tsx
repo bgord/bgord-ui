@@ -4,7 +4,6 @@ import {
   TranslationsContext,
   type TranslationsContextValueType,
   useLanguage,
-  useSupportedLanguages,
   useTranslations,
 } from "../src/services/translations";
 
@@ -212,14 +211,6 @@ describe("Translations", () => {
     });
 
     expect(result.current).toEqual("en");
-  });
-
-  test("useSupportedLanguages - happy path", () => {
-    const { result } = renderHook(() => useSupportedLanguages(), {
-      wrapper: ({ children }) => wrapper({ children, value }),
-    });
-
-    expect(result.current).toEqual(value.supportedLanguages);
   });
 
   test("integration", () => {

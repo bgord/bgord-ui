@@ -91,7 +91,3 @@ export function useTranslations(): TranslateType {
 export function useLanguage(): TranslationsContextValueType["language"] {
   return use(TranslationsContext).language;
 }
-
-export function useSupportedLanguages(): TranslationsContextValueType["supportedLanguages"] {
-  return use(TranslationsContext).supportedLanguages;
-}
