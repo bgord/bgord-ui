@@ -146,6 +146,16 @@ describe("useKeyboardShortcuts", () => {
     expect(handlerSpy).toHaveBeenCalledTimes(1);
   });
 
+  test("hold - handles the repeated events", () => {
+    using handlerSpy = spyOn(handlers, "k");
+    renderHook(() => useShortcuts(handlers, { trigger: "hold" }));
+
+    fireEvent.keyDown(window, { key: "k", code: "KeyK" });
+    fireEvent.keyDown(window, { key: "k", code: "KeyK", repeat: true });
+
+    expect(handlerSpy).toHaveBeenCalledTimes(2);
+  });
+
   test("handles events from regular elements", () => {
     using handlerSpy = spyOn(handlers, "k");
     renderHook(() => useShortcuts(handlers));
@@ -193,5 +203,18 @@ describe("useKeyboardShortcuts", () => {
 
     expect(() => window.dispatchEvent(new Event("keydown"))).not.toThrow();
     expect(handlerSpy).not.toHaveBeenCalled();
+  });
+
+  test("changed trigger", () => {
+    using handlerSpy = spyOn(handlers, "k");
+    const { rerender } = renderHook(
+      ({ trigger }: { trigger: "press" | "hold" }) => useShortcuts(handlers, { trigger }),
+      { initialProps: { trigger: "press" } },
+    );
+    rerender({ trigger: "hold" });
+
+    fireEvent.keyDown(window, { key: "k", code: "KeyK", repeat: true });
+
+    expect(handlerSpy).toHaveBeenCalledTimes(1);
   });
 });

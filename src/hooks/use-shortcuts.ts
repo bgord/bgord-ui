@@ -3,7 +3,7 @@ import { Shortcut } from "../services/shortcut";
 
 type UseShortcutsConfigType = Record<string, (event: KeyboardEvent) => void>;
 
-type UseShortcutsOptionsType = { enabled?: boolean };
+type UseShortcutsOptionsType = { enabled?: boolean; trigger?: "press" | "hold" };
 
 function isTyping(event: KeyboardEvent): boolean {
   return (
@@ -14,6 +14,7 @@ function isTyping(event: KeyboardEvent): boolean {
 
 export function useShortcuts(config: UseShortcutsConfigType, options?: UseShortcutsOptionsType): void {
   const enabled = options?.enabled ?? true;
+  const trigger = options?.trigger;
   const latest = useRef({ config, enabled });
   const keys = JSON.stringify(Object.keys(config));
 
@@ -29,7 +30,8 @@ export function useShortcuts(config: UseShortcutsConfigType, options?: UseShortc
 
     const onKeyDown = (event: KeyboardEvent) => {
       // Browser autofill dispatches keydown events without a key
-      if (!event.key || event.repeat || isTyping(event)) return;
+      if (!event.key || isTyping(event)) return;
+      if (event.repeat && trigger !== "hold") return;
 
       for (const { key, shortcut } of shortcuts) {
         if (shortcut.advance(event) && latest.current.enabled) latest.current.config[key]?.(event);
@@ -38,5 +40,5 @@ export function useShortcuts(config: UseShortcutsConfigType, options?: UseShortc
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [keys]);
+  }, [keys, trigger]);
 }
