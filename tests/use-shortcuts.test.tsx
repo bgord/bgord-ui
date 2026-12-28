@@ -135,4 +135,63 @@ describe("useKeyboardShortcuts", () => {
 
     expect(handlerSpy).toHaveBeenCalledTimes(1);
   });
+
+  test("ignores the repeated events", () => {
+    using handlerSpy = spyOn(handlers, "k");
+    renderHook(() => useShortcuts(handlers));
+
+    fireEvent.keyDown(window, { key: "k", code: "KeyK" });
+    fireEvent.keyDown(window, { key: "k", code: "KeyK", repeat: true });
+
+    expect(handlerSpy).toHaveBeenCalledTimes(1);
+  });
+
+  test("handles events from regular elements", () => {
+    using handlerSpy = spyOn(handlers, "k");
+    renderHook(() => useShortcuts(handlers));
+
+    fireEvent.keyDown(document.body, { key: "k", code: "KeyK" });
+
+    expect(handlerSpy).toHaveBeenCalledTimes(1);
+  });
+
+  test("ignores events from form fields", () => {
+    using handlerSpy = spyOn(handlers, "k");
+    const input = document.createElement("input");
+    document.body.append(input);
+    renderHook(() => useShortcuts(handlers));
+
+    fireEvent.keyDown(input, { key: "k", code: "KeyK" });
+    input.remove();
+
+    expect(handlerSpy).not.toHaveBeenCalled();
+  });
+
+  test("ignores composition events", () => {
+    using handlerSpy = spyOn(handlers, "k");
+    renderHook(() => useShortcuts(handlers));
+
+    fireEvent.keyDown(window, { key: "k", code: "KeyK", isComposing: true });
+
+    expect(handlerSpy).not.toHaveBeenCalled();
+  });
+
+  test("sequence", () => {
+    const sequence = { "g i": (_event: KeyboardEvent) => {} };
+    using handlerSpy = spyOn(sequence, "g i");
+    renderHook(() => useShortcuts(sequence));
+
+    fireEvent.keyDown(window, { key: "g", code: "KeyG" });
+    fireEvent.keyDown(window, { key: "i", code: "KeyI" });
+
+    expect(handlerSpy).toHaveBeenCalledTimes(1);
+  });
+
+  test("ignores autofill events without a key", () => {
+    using handlerSpy = spyOn(handlers, "k");
+    renderHook(() => useShortcuts(handlers));
+
+    expect(() => window.dispatchEvent(new Event("keydown"))).not.toThrow();
+    expect(handlerSpy).not.toHaveBeenCalled();
+  });
 });

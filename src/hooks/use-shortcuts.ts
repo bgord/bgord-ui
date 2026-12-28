@@ -1,9 +1,16 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { tinykeys } from "tinykeys";
+import { Shortcut } from "../services/shortcut";
 
 type UseShortcutsConfigType = Record<string, (event: KeyboardEvent) => void>;
 
 type UseShortcutsOptionsType = { enabled?: boolean };
+
+function isTyping(event: KeyboardEvent): boolean {
+  return (
+    event.isComposing ||
+    (event.target instanceof Element && event.target.matches("[contenteditable],input,select,textarea"))
+  );
+}
 
 export function useShortcuts(config: UseShortcutsConfigType, options?: UseShortcutsOptionsType): void {
   const enabled = options?.enabled ?? true;
@@ -15,15 +22,21 @@ export function useShortcuts(config: UseShortcutsConfigType, options?: UseShortc
   });
 
   useEffect(() => {
-    const bindings = Object.fromEntries(
-      (JSON.parse(keys) as Array<string>).map((key) => [
-        key,
-        (event: KeyboardEvent) => {
-          if (latest.current.enabled) latest.current.config[key]?.(event);
-        },
-      ]),
-    );
+    const shortcuts = (JSON.parse(keys) as Array<string>).map((key) => ({
+      key,
+      shortcut: new Shortcut(key),
+    }));
 
-    return tinykeys(window, bindings);
+    const onKeyDown = (event: KeyboardEvent) => {
+      // Browser autofill dispatches keydown events without a key
+      if (!event.key || event.repeat || isTyping(event)) return;
+
+      for (const { key, shortcut } of shortcuts) {
+        if (shortcut.advance(event) && latest.current.enabled) latest.current.config[key]?.(event);
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, [keys]);
 }
