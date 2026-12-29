@@ -12,6 +12,7 @@ type UseLoadMoreOptions<Entry, Cursor> = {
   key: unknown;
   first?: LoadMorePageType<Entry, Cursor>;
   load: (cursor: Cursor | undefined) => Promise<LoadMorePageType<Entry, Cursor> | null>;
+  memory?: string;
 };
 
 export type UseLoadMoreReturnType<Entry, Cursor> = {
@@ -28,20 +29,42 @@ type LoadMoreList<Entry, Cursor> = {
   state: LoadMoreState;
 };
 
+const LoadMoreMemory = {
+  lists: new Map<string, ReadonlyArray<unknown>>(),
+  id: (memory: string, hash: string) => JSON.stringify([memory, hash]),
+  recall<Page>(memory: string | undefined, hash: string) {
+    if (memory === undefined) return;
+    return LoadMoreMemory.lists.get(LoadMoreMemory.id(memory, hash)) as ReadonlyArray<Page> | undefined;
+  },
+  remember(memory: string, hash: string, pages: ReadonlyArray<unknown>) {
+    const id = LoadMoreMemory.id(memory, hash);
+
+    if (pages.length > 1) LoadMoreMemory.lists.set(id, pages);
+    else LoadMoreMemory.lists.delete(id);
+  },
+};
+
 const initial = <Entry, Cursor>(
   hash: string,
   first: LoadMorePageType<Entry, Cursor> | undefined,
-): LoadMoreList<Entry, Cursor> => ({ hash, first, pages: first ? [first] : [], state: LoadMoreState.idle });
+  memory: string | undefined,
+): LoadMoreList<Entry, Cursor> => {
+  const pages = LoadMoreMemory.recall<LoadMorePageType<Entry, Cursor>>(memory, hash);
+
+  // The remembered first page differs from a reloaded one, which triggers the refresh
+  if (pages) return { hash, first: pages[0], pages, state: LoadMoreState.idle };
+  return { hash, first, pages: first ? [first] : [], state: LoadMoreState.idle };
+};
 
 export function useLoadMore<Entry, Cursor>(
   options: UseLoadMoreOptions<Entry, Cursor>,
 ): UseLoadMoreReturnType<Entry, Cursor> {
   const hash = JSON.stringify(options.key);
-  const [list, setList] = useState(() => initial(hash, options.first));
+  const [list, setList] = useState(() => initial(hash, options.first, options.memory));
   const pending = useRef(false);
   const token = useRef(0);
 
-  if (list.hash !== hash) setList(initial(hash, options.first));
+  if (list.hash !== hash) setList(initial(hash, options.first, options.memory));
 
   const start = (state: LoadMoreList<Entry, Cursor>) => {
     pending.current = true;
@@ -91,6 +114,10 @@ export function useLoadMore<Entry, Cursor>(
       }
     })();
   }, [options.first, hash]);
+
+  useEffect(() => {
+    if (options.memory !== undefined) LoadMoreMemory.remember(options.memory, list.hash, list.pages);
+  }, [options.memory, list.hash, list.pages]);
 
   const last = list.pages.at(-1);
   const next = last ? last.next : null;

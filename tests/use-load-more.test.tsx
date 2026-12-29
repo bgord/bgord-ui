@@ -280,4 +280,72 @@ describe("useLoadMore", () => {
     expect(result.current.entries).toEqual(["b", "c"]);
     expect(result.current.state).toEqual(LoadMoreState.idle);
   });
+
+  test("memory - restores the pages", async () => {
+    const load = jest.fn().mockResolvedValue(second);
+    const options = { key: null, first, load, memory: "restores" };
+    const { result, unmount } = renderHook(() => useLoadMore(options));
+    await act(() => result.current.more());
+    unmount();
+
+    const returned = renderHook(() => useLoadMore(options));
+
+    expect(returned.result.current.entries).toEqual(["a", "b", "c", "d"]);
+    expect(returned.result.current.next).toEqual(4);
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  test("memory - refreshes the restored pages", async () => {
+    const load = jest.fn().mockResolvedValueOnce(second).mockResolvedValueOnce(refreshedSecond);
+    const { result, unmount } = renderHook(() =>
+      useLoadMore({ key: null, first, load, memory: "refreshes" }),
+    );
+    await act(() => result.current.more());
+    unmount();
+
+    const returned = renderHook(() =>
+      useLoadMore({ key: null, first: refreshed, load, memory: "refreshes" }),
+    );
+
+    expect(returned.result.current.entries).toEqual(["a", "b", "c", "d"]);
+
+    await act(async () => {});
+
+    expect(load).toHaveBeenLastCalledWith(3);
+    expect(returned.result.current.entries).toEqual(["b", "c", "d", "e"]);
+  });
+
+  test("memory - other memory, other key, no memory", async () => {
+    const load = jest.fn().mockResolvedValue(second);
+    const { result, unmount } = renderHook(() =>
+      useLoadMore({ key: "one", first, load, memory: "separate" }),
+    );
+    await act(() => result.current.more());
+    unmount();
+
+    for (const options of [
+      { key: "one", memory: "other" },
+      { key: "two", memory: "separate" },
+      { key: "one" },
+    ]) {
+      const returned = renderHook(() => useLoadMore({ ...options, first, load }));
+
+      expect(returned.result.current.entries).toEqual(["a", "b"]);
+    }
+  });
+
+  test("memory - forgets a list that shrinks to one page", async () => {
+    const load = jest.fn().mockResolvedValue(second);
+    const { result, rerender, unmount } = renderHook(
+      (props: { first: Page }) => useLoadMore({ key: null, first: props.first, load, memory: "shrinks" }),
+      { initialProps: { first } },
+    );
+    await act(() => result.current.more());
+    await act(async () => rerender({ first: last }));
+    unmount();
+
+    const returned = renderHook(() => useLoadMore({ key: null, first, load, memory: "shrinks" }));
+
+    expect(returned.result.current.entries).toEqual(["a", "b"]);
+  });
 });
