@@ -15,6 +15,8 @@ export function Dialog(props: DialogPropsType) {
     if (dialog.on) {
       ref.current?.showModal();
       ref.current?.focus();
+      // The browser scrolls to the first focusable element when opening
+      ref.current?.scrollTo({ top: 0, behavior: "instant" });
       return;
     }
 

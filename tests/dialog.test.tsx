@@ -33,6 +33,14 @@ describe("Dialog", () => {
     expect(document.activeElement).toBe(screen.getByTestId("dialog"));
   });
 
+  test("open - scrolls to the top", () => {
+    using scrollTo = spyOn(HTMLDialogElement.prototype, "scrollTo");
+
+    render(<Testcase />);
+
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "instant" });
+  });
+
   test("close", () => {
     render(<Testcase />);
 
