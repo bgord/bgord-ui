@@ -217,4 +217,23 @@ describe("useKeyboardShortcuts", () => {
 
     expect(handlerSpy).toHaveBeenCalledTimes(1);
   });
+
+  test("ignores keys while a dialog is open", () => {
+    using handlerSpy = spyOn(handlers, "k");
+    const dialog = document.createElement("dialog");
+    document.body.append(dialog);
+    renderHook(() => useShortcuts(handlers));
+
+    dialog.showModal();
+    fireEvent.keyDown(window, { key: "k", code: "KeyK" });
+
+    expect(handlerSpy).not.toHaveBeenCalled();
+
+    dialog.close();
+    fireEvent.keyDown(window, { key: "k", code: "KeyK" });
+
+    expect(handlerSpy).toHaveBeenCalledTimes(1);
+
+    dialog.remove();
+  });
 });

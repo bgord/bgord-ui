@@ -12,6 +12,10 @@ function isTyping(event: KeyboardEvent): boolean {
   );
 }
 
+function isDialogOpen(): boolean {
+  return document.querySelector("dialog[open]") !== null;
+}
+
 export function useShortcuts(config: UseShortcutsConfigType, options?: UseShortcutsOptionsType): void {
   const enabled = options?.enabled ?? true;
   const trigger = options?.trigger;
@@ -30,7 +34,7 @@ export function useShortcuts(config: UseShortcutsConfigType, options?: UseShortc
 
     const onKeyDown = (event: KeyboardEvent) => {
       // Browser autofill dispatches keydown events without a key
-      if (!event.key || isTyping(event)) return;
+      if (!event.key || isTyping(event) || isDialogOpen()) return;
       if (event.repeat && trigger !== "hold") return;
 
       for (const { key, shortcut } of shortcuts) {
